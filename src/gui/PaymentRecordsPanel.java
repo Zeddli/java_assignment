@@ -14,6 +14,7 @@ import util.ValidationException;
  * AD3 Payment Records: view and filter past payments made by students (read-only).
  * Filters: student ID or name, from date, to date, method. Filters combine (AND); blank ones are ignored.
  * Validation: dates must be yyyy-MM-dd and from-date cannot be after to-date. No add/edit/delete here.
+ * Additional feature: "View receipt" (or double-click a row) opens a printable receipt for that payment.
  */
 public class PaymentRecordsPanel extends JPanel {
     private static final Color ERROR = AdminTheme.ERROR;
@@ -30,8 +31,11 @@ public class PaymentRecordsPanel extends JPanel {
             new SortableTable("Payment ID", "Student", "Class", "Method", "Paid on", "Amount (RM)");
     private final Border normalBorder = txtFrom.getBorder();
     private final WelcomeHeader welcome;
+    private final String adminId;
+    private final JButton btnReceipt = new AdminButton("View receipt");
 
     public PaymentRecordsPanel(String adminId) {
+        this.adminId = adminId;
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
 
@@ -78,9 +82,24 @@ public class PaymentRecordsPanel extends JPanel {
         JPanel totalBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         totalBox.add(new JLabel("Total of rows shown:"));
         totalBox.add(lblTotal);
-        JPanel footer = new JPanel(new BorderLayout());
+        // receipt button: enabled only while a payment is selected
+        btnReceipt.setEnabled(false);
+        btnReceipt.setToolTipText("Open a printable receipt for the selected payment (or double-click the row)");
+        btnReceipt.addActionListener(e -> openReceipt());
+        table.getSelectionModel().addListSelectionListener(e -> btnReceipt.setEnabled(table.getSelectedRow() >= 0));
+        table.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2 && table.getSelectedRow() >= 0) openReceipt();
+            }
+        });
+
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        left.add(btnReceipt);
         lblCount.setForeground(AdminTheme.TEXT_MUTED);
-        footer.add(lblCount, BorderLayout.WEST);
+        left.add(lblCount);
+        JPanel footer = new JPanel(new BorderLayout());
+        footer.add(left, BorderLayout.WEST);
         footer.add(totalBox, BorderLayout.EAST);
 
         table.setColumnWidths(80, 150, 130, 110, 90, 90);
@@ -111,7 +130,7 @@ public class PaymentRecordsPanel extends JPanel {
             }
             table.setRows(data);
             lblCount.setText(rows.isEmpty() ? "No records found"
-                    : rows.size() + " payment" + (rows.size() == 1 ? "" : "s") + " shown");
+                    : rows.size() + " payment" + (rows.size() == 1 ? "" : "s") + " shown · double-click a row for its receipt");
             lblTotal.setText(String.format("RM %,.2f", PaymentService.total(rows)));
         } catch (ValidationException ex) {
             lblError.setText(ex.getMessage());
@@ -120,6 +139,18 @@ public class PaymentRecordsPanel extends JPanel {
             bad.requestFocusInWindow();
         } catch (DataException ex) {
             lblError.setText("Could not read the data files: " + ex.getMessage());
+        }
+    }
+
+    /** Opens the receipt of the selected payment. */
+    private void openReceipt() {
+        Object id = table.selectedValue(0);
+        if (id == null) return;
+        try {
+            new PaymentReceiptDialog(SwingUtilities.getWindowAncestor(this),
+                    service.receiptFor((String) id), adminId).setVisible(true);
+        } catch (ValidationException | DataException ex) {
+            lblError.setText(ex.getMessage());
         }
     }
 
