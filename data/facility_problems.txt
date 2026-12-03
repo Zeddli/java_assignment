@@ -1,0 +1,2 @@
+# issueId|instructorId|room|category|description|status|reportedAt|resolution
+ISS001|INS001|Dojo 1|Damaged mats|several mats were broke|OPEN|2026-12-03 16:26|

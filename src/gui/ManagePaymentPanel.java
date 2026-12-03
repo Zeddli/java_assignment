@@ -831,8 +831,8 @@ public class ManagePaymentPanel extends JPanel {
             return;
         }
 
-        PaymentReceiptDialog receipt =
-                new PaymentReceiptDialog(
+        StudentPaymentReceiptDialog receipt =
+                new StudentPaymentReceiptDialog(
                         SwingUtilities.getWindowAncestor(this),
                         student,
                         payment

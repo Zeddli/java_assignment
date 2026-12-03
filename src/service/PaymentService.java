@@ -65,6 +65,33 @@ public class PaymentService {
         return out;
     }
 
+    /**
+     * Additional feature: all details needed for one printable receipt.
+     * Missing linked records (e.g. a deleted class) are shown as "-" instead of failing.
+     * @throws ValidationException when no payment has this ID
+     */
+    public PaymentReceipt receiptFor(String paymentId) throws ValidationException {
+        Payment p = paymentRepo.findById(paymentId);
+        if (p == null) throw new ValidationException("Payment " + paymentId + " was not found.");
+        Booking b = bookingRepo.findById(p.getBookingId());
+        ClassSession c = b == null ? null : classRepo.findById(b.getClassId());
+        User student = userRepo.findById(p.getStudentId());
+        User instructor = c == null ? null : userRepo.findById(c.getInstructorId());
+        return new PaymentReceipt(p.getId(), p.getPaidAt(), p.getMethod(), p.getStatus(), p.getAmount(),
+                p.getStudentId(),
+                student == null ? "(unknown student)" : student.getFullName(),
+                student == null ? "-" : student.getEmail(),
+                p.getBookingId(),
+                b == null ? "-" : b.getBookedAt(),
+                c == null ? (b == null ? "-" : b.getClassId()) : c.getId(),
+                c == null ? "-" : c.getDiscipline(),
+                c == null ? "-" : c.getDate(),
+                c == null ? "-" : c.getStartTime(),
+                c == null ? "-" : c.getEndTime(),
+                c == null ? "-" : c.getRoom(),
+                instructor == null ? "-" : instructor.getFullName());
+    }
+
     public static double total(List<PaymentEntry> rows) {
         double sum = 0;
         for (PaymentEntry e : rows) sum += e.getAmount();
