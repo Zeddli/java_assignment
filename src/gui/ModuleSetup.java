@@ -48,6 +48,22 @@ public final class ModuleSetup {
             AdminModules.register(dashboard, user); // Overview, AD1, AD2, AD3, My Profile
         }
 
+        if (Role.INSTRUCTOR.equals(user.getRole())) {
+            dashboard.registerModule(
+                "Manage Class Schedule",
+                new InstructorSchedulePanel(user)
+            );
+
+            dashboard.registerModule(
+                "Issue Facility Problem",
+                new InstructorProblemsPanel(user)
+            );
+
+            dashboard.registerModule(
+                "View Instructor Rating",
+                new InstructorRatingsPanel(user)
+            );
+        }
         // Uncomment and update as team members finish their respective role screens:
 
         // if (Role.STUDENT.equals(user.getRole())) {
