@@ -59,7 +59,7 @@ public class ClassSession implements Storable {
     @Override
     public String toLine() {
         return String.join("|", classId, instructorId, discipline, date, startTime, endTime, room,
-                String.valueOf(capacity), String.format("%.2f", fee), status);
+                String.valueOf(capacity), String.format(java.util.Locale.ROOT, "%.2f", fee), status);
     }
 }
 
