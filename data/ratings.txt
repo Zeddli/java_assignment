@@ -1,1 +1,1 @@
-# ratingId|studentId|classId|instructorId|score|comment|ratedAt
+# ratingId|bookingId|studentId|instructorId|score|comment|date
