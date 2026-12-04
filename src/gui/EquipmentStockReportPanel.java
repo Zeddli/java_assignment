@@ -67,7 +67,7 @@ public class EquipmentStockReportPanel extends JPanel {
         subtitle.setAlignmentX(LEFT_ALIGNMENT);
 
         JButton searchButton = new JButton("Search");
-        searchButton.setContentAreaFilled(false);
+        searchButton.setContentAreaFilled(true);
         searchButton.setOpaque(true);
         searchButton.setBackground(NAVY);
         searchButton.setForeground(Color.WHITE);
@@ -88,7 +88,7 @@ public class EquipmentStockReportPanel extends JPanel {
         toolbar.add(labelled(" ", buttons));
 
         JPanel cards = new JPanel(new GridLayout(1, 3, 8, 0));
-        cards.add(summaryCard("Types in view", typesInView));
+        cards.add(summaryCard("Equipment items in view", typesInView));
         cards.add(summaryCard("Total units", totalUnits));
         cards.add(summaryCard("Items at or below minimum", atOrBelowMinimum));
         cards.setOpaque(false);

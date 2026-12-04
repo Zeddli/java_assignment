@@ -237,7 +237,7 @@ public class EquipmentInventoryPanel extends JPanel{
     private static void applyColor(JButton button, Color color) {
         boolean enabled = button.isEnabled();
         button.setOpaque(true);
-        button.setContentAreaFilled(false);
+        button.setContentAreaFilled(true);
         button.setBackground(enabled ? color : Color.LIGHT_GRAY);
         button.setForeground(enabled ? Color.WHITE : Color.DARK_GRAY);
     }

@@ -84,7 +84,7 @@ public class FacilityProblemPanel extends JPanel {
         JPanel toolbarButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         toolbarButtons.setOpaque(false);
         searchButton.setOpaque(true);
-        searchButton.setContentAreaFilled(false);
+        searchButton.setContentAreaFilled(true);
         searchButton.setBackground(NAVY);
         searchButton.setForeground(Color.WHITE);
         toolbarButtons.add(searchButton);
@@ -375,7 +375,7 @@ public class FacilityProblemPanel extends JPanel {
         boolean canUpdate = selectedProblem != null && !ProblemStatus.RESOLVED.name().equalsIgnoreCase(selectedProblem.getStatus());
         updateButton.setEnabled(canUpdate);
         updateButton.setOpaque(true);
-        updateButton.setContentAreaFilled(false);
+        updateButton.setContentAreaFilled(true);
         updateButton.setBackground(canUpdate ? NAVY : Color.LIGHT_GRAY);
         updateButton.setForeground(canUpdate ? Color.WHITE : Color.DARK_GRAY);
     }
