@@ -36,7 +36,7 @@ public class EquipmentInventoryPanel extends JPanel{
 
     private static final Color ERROR_COLOR = new Color(185,0,0);
     private static final Color SUCCESS_COLOR = new Color(0,110,0);
-    private static final Color TEAL = new Color(0,128,128);
+    private static final Color NAVY = new Color(18,56,94);
     private static final Color DELETE_RED = new Color(192,57,43);
     
     private final EquipmentService service = new EquipmentService();
@@ -86,21 +86,27 @@ public class EquipmentInventoryPanel extends JPanel{
     public EquipmentInventoryPanel(){
         super(new BorderLayout(12,8));
         setBorder(BorderFactory.createEmptyBorder(12,14,12,14));
+        setBackground(Color.WHITE);
 
         textBorder = nameField.getBorder();
         comboBorder = equipmentCategory.getBorder();
 
+        title.setForeground(NAVY);
         title.setFont(title.getFont().deriveFont(Font.BOLD, 20f));
         subTitle.setForeground(Color.DARK_GRAY);
         countLabel.setForeground(Color.DARK_GRAY);
+        detailsTitle.setForeground(NAVY);
         detailsTitle.setFont(detailsTitle.getFont().deriveFont(Font.BOLD, 15f));
         errorLabel.setForeground(Color.DARK_GRAY);
 
         //Toolbar: search, category, buttons
         JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.LEFT,6,0));
+        applyColor(searchButton, NAVY);
         buttonRow.add(searchButton);
         buttonRow.add(showAllButton);
+        buttonRow.setOpaque(false);
         
+        toolbar.setBackground(Color.WHITE);
         toolbar.add(labelled("Search by ID or Name:", searchText));
         toolbar.add(labelled("Category:", categoryFilter));
         toolbar.add(labelled(" ", buttonRow));
@@ -114,10 +120,14 @@ public class EquipmentInventoryPanel extends JPanel{
         header.add(subTitle);
         header.add(Box.createVerticalStrut(8));
         header.add(toolbar);
+        header.setBackground(Color.WHITE);
 
+        
         table.setColumnWidths(70,200,130,50,90);
+        tableScroll.getViewport().setBackground(Color.WHITE);
         tableArea.add(tableScroll, BorderLayout.CENTER);
         tableArea.add(countLabel, BorderLayout.SOUTH);
+        tableArea.setBackground(Color.WHITE);
         
         buildDetailsForm();
         add(header, BorderLayout.NORTH);
@@ -156,8 +166,10 @@ public class EquipmentInventoryPanel extends JPanel{
     //Layout 
     private void buildDetailsForm() {
         formContent.setLayout(new BoxLayout(formContent, BoxLayout.Y_AXIS));
+        formContent.setBackground(Color.WHITE);
 
         JPanel stockRow = new JPanel(new GridLayout(1,2,8,0));
+        stockRow.setOpaque(false);
         stockRow.add(labelled("Quantity:", quantityField));
         stockRow.add(labelled("Minimum Stock:", minimumStockField));
 
@@ -165,9 +177,11 @@ public class EquipmentInventoryPanel extends JPanel{
         mainButtons.add(addButton);
         mainButtons.add(updateButton);
         mainButtons.add(deleteButton);
+        mainButtons.setOpaque(false);
 
         JPanel clearRow = new JPanel(new GridLayout(1,1));
         clearRow.add(clearButton);
+        clearRow.setOpaque(false);
 
         addToForm(detailsTitle);
         addGap(10);
@@ -185,9 +199,10 @@ public class EquipmentInventoryPanel extends JPanel{
         addGap(6);
         addToForm(clearRow);
 
+        detailsForm.setBackground(Color.WHITE);
         detailsForm.add(formContent, BorderLayout.NORTH);
         detailsForm.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(Color.LIGHT_GRAY),
+            BorderFactory.createLineBorder(new Color(205,216,228)),
             BorderFactory.createEmptyBorder(10,12,10,12)
         ));
 
@@ -208,6 +223,7 @@ public class EquipmentInventoryPanel extends JPanel{
 
     private static JPanel labelled(String text, JComponent component) {
         JPanel block = new JPanel();
+        block.setOpaque(false);
         block.setLayout(new BoxLayout(block, BoxLayout.Y_AXIS));
         JLabel label = new JLabel(text);
         label.setAlignmentX(LEFT_ALIGNMENT);
@@ -386,7 +402,8 @@ public class EquipmentInventoryPanel extends JPanel{
         updateButton.setEnabled(itemSelected);
         deleteButton.setEnabled(itemSelected);
 
-        applyColor(addButton, TEAL);
+        applyColor(addButton, NAVY);
+        applyColor(updateButton, NAVY);
         applyColor(deleteButton, DELETE_RED);
     }
 

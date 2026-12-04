@@ -164,12 +164,41 @@ public class EquipmentService {
             throw new ValidationException(e.getMessage());
         }
     }
+    // check validity of name length and characters
     private static String resolveName(String name) throws ValidationException{
+        String cleaned;
         try {
-            return Equipment.validateEquipmentName(name);
+            cleaned = Equipment.validateEquipmentName(name);
         } catch (IllegalArgumentException e) {
             throw new ValidationException(EquipmentForm.NAME, e.getMessage());
         }
+        cleaned = cleaned.replaceAll("\\s+", " ");
+
+        if (cleaned.length() < 3){
+            throw new ValidationException(EquipmentForm.NAME, "Equipment name must be at least 3 characters.");
+        }
+        if(!Character.isLetter(cleaned.charAt(0))){
+            throw new ValidationException(EquipmentForm.NAME, "Equipment name must start with a letter.");
+        }
+        if (!cleaned.matches("[A-Za-z0-9\\s\\-()./\u00D7']+")){
+            throw new ValidationException(EquipmentForm.NAME, "Equipment name contains invalid characters.");
+        }
+        if (!cleaned.matches(".*[A-Za-z].*[A-Za-z].*")){
+            throw new ValidationException(EquipmentForm.NAME, "Equipment name must contain at least 2 letters.");
+        }
+        if (cleaned.toLowerCase(Locale.ROOT).matches(".*(.)\\1{3,}.*")){
+            throw new ValidationException(EquipmentForm.NAME, "Equipment name cannot contain repeated characters.");
+        }
+        if (cleaned.length() >= 5 && cleaned.toLowerCase(Locale.ROOT).replace(" ", "").chars().distinct().count() < 3){
+            throw new ValidationException(EquipmentForm.NAME, "Please enter a meaningful equipment name.");
+        }
+        for (String word : cleaned.split("\\s+")) {
+            String lettersOnly = word.replaceAll("[^A-Za-z]", "");
+            if (lettersOnly.length() >= 6 && !lettersOnly.toLowerCase(Locale.ROOT).matches(".*[aeiouy].*")){
+                throw new ValidationException(EquipmentForm.NAME, "Please enter a valid equipment name.");
+            }
+        }
+        return cleaned;
     }
     private static String resolveValidCategory(String category)throws ValidationException{
         rejectReservedCategory(category);

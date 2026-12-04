@@ -61,6 +61,7 @@ public final class ModuleSetup {
         //Facilities Officer Modules
         if (Role.FACILITIES.equals(user.getRole())) {
             dashboard.registerModule("Equipment Inventory", new EquipmentInventoryPanel());
+            dashboard.registerModule("Facility Problems", new FacilityProblemPanel());
             dashboard.registerModule("Equipment Stock Report", new EquipmentStockReportPanel());
         }
         //     dashboard.registerModule("Facility Slots", new FacilitiesPanel());

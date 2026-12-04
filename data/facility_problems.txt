@@ -1,0 +1,4 @@
+# issueId|instructorId|room|category|description|status|reportedAt|resolution
+ISS001|INS001|Dojo 1|Damaged mats|several mats were broke|RESOLVED|2026-12-03 16:26|-finished, make sure to report back to manager.
+ISS002|INS002|Dojo 2|Air-conditioning|AC unit is leaking water onto the training floor|RESOLVED|2026-12-01 14:30|finished
+ISS003|INS003|Gym Area|Broken equipment|Heavy punching bag chain snapped during sparring|IN_PROGRESS|2026-12-02 10:05|Checking on it

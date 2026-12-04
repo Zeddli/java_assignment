@@ -14,6 +14,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
+import javax.swing.border.TitledBorder;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -32,7 +33,7 @@ import service.EquipmentService;
 import util.DataException;
 
 public class EquipmentStockReportPanel extends JPanel {
-    private static final Color TEAL = new Color(0, 110, 110);
+    private static final Color NAVY = new Color(18, 56, 94);
     private static final Color ERROR_RED = new Color(185, 0, 0);
 
     private final EquipmentService service = new EquipmentService();
@@ -57,6 +58,8 @@ public class EquipmentStockReportPanel extends JPanel {
 // Header
         JLabel title = new JLabel("Equipment Inventory Stock Reports");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 20f));
+        setBackground(Color.WHITE);
+        title.setForeground(NAVY);
         title.setAlignmentX(LEFT_ALIGNMENT);
 
         JLabel subtitle =  new JLabel("View and search stock levels summaries(read-only)");
@@ -66,7 +69,7 @@ public class EquipmentStockReportPanel extends JPanel {
         JButton searchButton = new JButton("Search");
         searchButton.setContentAreaFilled(false);
         searchButton.setOpaque(true);
-        searchButton.setBackground(TEAL);
+        searchButton.setBackground(NAVY);
         searchButton.setForeground(Color.WHITE);
 
         JButton resetButton = new JButton("Reset");
@@ -74,8 +77,10 @@ public class EquipmentStockReportPanel extends JPanel {
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         buttons.add(searchButton);
         buttons.add(resetButton);
+        buttons.setOpaque(false);
 
         JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        toolbar.setBackground(Color.WHITE);
         toolbar.setAlignmentX(LEFT_ALIGNMENT);
         toolbar.add(labelled("Equipment ID:", idFilter));
         toolbar.add(labelled("Equipment Name:", nameFilter));
@@ -86,8 +91,10 @@ public class EquipmentStockReportPanel extends JPanel {
         cards.add(summaryCard("Types in view", typesInView));
         cards.add(summaryCard("Total units", totalUnits));
         cards.add(summaryCard("Items at or below minimum", atOrBelowMinimum));
+        cards.setOpaque(false);
 
         JPanel header = new JPanel();
+        header.setBackground(Color.WHITE);
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
         addAligned(header,title);
         addAligned(header,subtitle);
@@ -102,8 +109,11 @@ public class EquipmentStockReportPanel extends JPanel {
         errorLabel.setForeground(ERROR_RED);
 
         JPanel reportBody = new JPanel(new BorderLayout(0,8));
-        reportBody.add(new JScrollPane(table), BorderLayout.CENTER);
-        reportBody.add(conditionChart,BorderLayout.SOUTH);
+        JScrollPane tableScroll = new JScrollPane(table);
+        tableScroll.getViewport().setBackground(Color.WHITE);
+        reportBody.add(tableScroll, BorderLayout.CENTER);
+        reportBody.add(conditionChart, BorderLayout.SOUTH);
+        reportBody.setOpaque(false);
 
         add(header,BorderLayout.NORTH);
         add(reportBody, BorderLayout.CENTER);
@@ -179,6 +189,7 @@ public class EquipmentStockReportPanel extends JPanel {
 
     private static JPanel labelled(String text, JComponent control){
         JPanel panel = new JPanel();
+        panel.setOpaque(false);
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
         JLabel label = new JLabel(text);
@@ -195,7 +206,9 @@ public class EquipmentStockReportPanel extends JPanel {
     private static JPanel summaryCard(String title, JLabel value){
 
         JPanel card = new JPanel(new BorderLayout(0,4));
-        card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY),BorderFactory.createEmptyBorder(8,10,8,10)));
+        card.setBackground(Color.WHITE);
+        card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(205,216,228)),BorderFactory.createEmptyBorder(8,10,8,10)));
+        value.setForeground(NAVY);
 
         value.setFont(value.getFont().deriveFont(Font.BOLD,20f));
         card.add(new JLabel(title), BorderLayout.NORTH);
@@ -225,7 +238,7 @@ public class EquipmentStockReportPanel extends JPanel {
             setMaximumSize(new Dimension(Integer.MAX_VALUE, 125));
             setAlignmentX(LEFT_ALIGNMENT);
             setBackground(Color.WHITE);
-            setBorder(BorderFactory.createTitledBorder("Equipment by condition"));
+            setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(new Color(205,216,228)), "Equipment by condition", TitledBorder.LEFT, TitledBorder.TOP,null, NAVY));
         }
         void setCounts(int good, int fair, int damaged){
             this.good = good;
