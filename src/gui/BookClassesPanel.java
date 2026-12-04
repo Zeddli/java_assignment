@@ -18,13 +18,10 @@ import java.time.format.DateTimeFormatter;
 
 public class BookClassesPanel extends JPanel {
 
-    private static final Color BLUE = new Color(69, 84, 109);
-    private static final Color BLUE_DARK = new Color(55, 68, 88);
-    private static final Color BLUE_PALE = new Color(237, 240, 245);
-    private static final Color TEXT = new Color(40, 51, 69);
-    private static final Color MUTED = new Color(101, 114, 132);
-    private static final Color LINE = new Color(218, 227, 239);
-    private static final Font BODY_FONT = new Font("SansSerif", Font.PLAIN, 13);
+    private static final Color TEXT = StudentTheme.TEXT;
+    private static final Color MUTED = StudentTheme.MUTED;
+    private static final Color LINE = StudentTheme.BORDER;
+    private static final Font BODY_FONT = StudentTheme.BODY;
 
     private final User student;
     private final ClassRepository classRepository =
@@ -55,13 +52,17 @@ public class BookClassesPanel extends JPanel {
         this.student = student;
 
         setLayout(new BorderLayout(12, 12));
-        setBackground(Color.WHITE);
-        setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
+        setBackground(StudentTheme.BACKGROUND);
+        setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
         buildInterface();
 
-        styleTable(classesTable);
-        styleTable(bookingsTable);
+        StudentTheme.styleTable(classesTable);
+        StudentTheme.styleTable(bookingsTable);
+        // Render badges without changing the raw table model values used by booking actions.
+        classesTable.getColumnModel().getColumn(6).setCellRenderer(new BookingBadgeRenderer(true));
+        bookingsTable.getColumnModel().getColumn(3).setCellRenderer(new BookingBadgeRenderer(false));
+        bookingsTable.getColumnModel().getColumn(4).setCellRenderer(new BookingBadgeRenderer(false));
 
         classesTable.setSelectionMode(
                 ListSelectionModel.SINGLE_SELECTION);
@@ -107,20 +108,11 @@ public class BookClassesPanel extends JPanel {
         JPanel topPanel = new JPanel(new BorderLayout(0, 14));
         topPanel.setOpaque(false);
 
-        JPanel headingPanel = new JPanel(new GridLayout(2, 1, 0, 3));
-        headingPanel.setOpaque(false);
-        JLabel heading = new JLabel("Book Classes");
-        heading.setFont(new Font("SansSerif", Font.BOLD, 21));
-        heading.setForeground(TEXT);
-        JLabel subheading = new JLabel("Find training sessions and manage your bookings");
-        subheading.setFont(BODY_FONT);
-        subheading.setForeground(MUTED);
-        headingPanel.add(heading);
-        headingPanel.add(subheading);
-        topPanel.add(headingPanel, BorderLayout.NORTH);
+        topPanel.add(StudentTheme.pageHeader("Book Classes",
+                "Find training sessions and manage your bookings"), BorderLayout.NORTH);
 
         JPanel searchPanel = new JPanel(new GridBagLayout());
-        searchPanel.setOpaque(false);
+        styleCard(searchPanel);
         GridBagConstraints gc = new GridBagConstraints();
         gc.gridy = 0;
         gc.anchor = GridBagConstraints.WEST;
@@ -135,6 +127,7 @@ public class BookClassesPanel extends JPanel {
 
         styleField(searchField);
         styleField(dateField);
+        dateField.setPreferredSize(new Dimension(116, 32));
         disciplineFilter.setFont(BODY_FONT);
         disciplineFilter.setBackground(Color.WHITE);
         disciplineFilter.setPreferredSize(new Dimension(122, 32));
@@ -152,8 +145,8 @@ public class BookClassesPanel extends JPanel {
         gc.gridx = 2;
         searchPanel.add(dateField, gc);
 
-        JButton searchButton = new JButton("Search");
-        JButton showAllButton = new JButton("Show All");
+        JButton searchButton = StudentTheme.primaryButton("Search");
+        JButton showAllButton = StudentTheme.secondaryButton("Show All");
         JPanel filterActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         filterActions.setOpaque(false);
         filterActions.add(searchButton);
@@ -165,15 +158,15 @@ public class BookClassesPanel extends JPanel {
         topPanel.add(searchPanel, BorderLayout.SOUTH);
         add(topPanel, BorderLayout.NORTH);
 
-        JPanel tablesPanel = new JPanel(new GridLayout(2, 1, 0, 17));
+        JPanel tablesPanel = new JPanel(new GridLayout(2, 1, 0, 12));
         tablesPanel.setOpaque(false);
 
         JPanel availablePanel = new JPanel(new BorderLayout(0, 8));
-        availablePanel.setOpaque(false);
-        availablePanel.add(sectionHeading("Available Classes"), BorderLayout.NORTH);
+        styleCard(availablePanel);
+        availablePanel.add(sectionHeader("Available Classes", classesModel, "Sessions shown"), BorderLayout.NORTH);
         availablePanel.add(tableScroll(classesTable), BorderLayout.CENTER);
 
-        JButton bookButton = new JButton("Book Selected Class");
+        JButton bookButton = StudentTheme.primaryButton("Book Selected Class");
         bookButton.setEnabled(false);
 
         classesTable.getSelectionModel().addListSelectionListener(e -> {
@@ -189,7 +182,7 @@ public class BookClassesPanel extends JPanel {
         bookActions.setOpaque(false);
         bookActions.add(bookButton);
 
-        JButton calendarButton = new JButton("My Training Calendar");
+        JButton calendarButton = StudentTheme.secondaryButton("My Training Calendar");
 
         calendarButton.addActionListener(e -> {
             TrainingCalendarDialog calendar =
@@ -207,13 +200,13 @@ public class BookClassesPanel extends JPanel {
         tablesPanel.add(availablePanel);
 
         JPanel bookingsPanel = new JPanel(new BorderLayout(0, 8));
-        bookingsPanel.setOpaque(false);
-        bookingsPanel.add(sectionHeading("My Bookings"), BorderLayout.NORTH);
+        styleCard(bookingsPanel);
+        bookingsPanel.add(sectionHeader("My Bookings", bookingsModel, "Booking records"), BorderLayout.NORTH);
         bookingsPanel.add(tableScroll(bookingsTable), BorderLayout.CENTER);
 
         JButton rescheduleButton =
-                new JButton("Reschedule Selected");
-        JButton cancelButton = new JButton("Cancel Selected");
+                StudentTheme.secondaryButton("Reschedule Selected");
+        JButton cancelButton = StudentTheme.dangerButton("Cancel Selected");
 
         rescheduleButton.setEnabled(false);
         cancelButton.setEnabled(false);
@@ -292,11 +285,27 @@ public class BookClassesPanel extends JPanel {
         return label;
     }
 
-    private static JLabel sectionHeading(String text) {
-        JLabel label = new JLabel(text);
-        label.setFont(new Font("SansSerif", Font.BOLD, 15));
-        label.setForeground(TEXT);
-        return label;
+    private static void styleCard(JPanel panel) {
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(LINE),
+                BorderFactory.createEmptyBorder(10, 12, 10, 12)));
+    }
+
+    /** The count reflects displayed rows, including any active search filters. */
+    private static JPanel sectionHeader(String title, DefaultTableModel model, String suffix) {
+        JPanel panel = new JPanel(new BorderLayout(8, 0));
+        panel.setOpaque(false);
+        JLabel heading = new JLabel(title);
+        heading.setFont(BODY_FONT.deriveFont(Font.BOLD, 16f));
+        heading.setForeground(StudentTheme.NAVY);
+        JLabel count = new JLabel(suffix + ": " + model.getRowCount());
+        count.setFont(BODY_FONT);
+        count.setForeground(MUTED);
+        model.addTableModelListener(e -> count.setText(suffix + ": " + model.getRowCount()));
+        panel.add(heading, BorderLayout.WEST);
+        panel.add(count, BorderLayout.EAST);
+        return panel;
     }
 
     private static void styleField(JTextField field) {
@@ -316,32 +325,75 @@ public class BookClassesPanel extends JPanel {
         return scroll;
     }
 
-    private static void styleTable(JTable table) {
-        table.setFont(BODY_FONT);
-        table.setForeground(TEXT);
-        table.setRowHeight(30);
-        table.setGridColor(LINE);
-        table.setShowVerticalLines(false);
-        table.setSelectionBackground(BLUE_PALE);
-        table.setSelectionForeground(TEXT);
-        table.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
-        table.getTableHeader().setBackground(BLUE_PALE);
-        table.getTableHeader().setForeground(BLUE_DARK);
-        table.getTableHeader().setPreferredSize(new Dimension(0, 34));
-        table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(
-                    JTable t, Object value, boolean selected, boolean focused,
-                    int row, int column) {
-                super.getTableCellRendererComponent(
-                        t, value, selected, focused, row, column);
-                setBorder(BorderFactory.createEmptyBorder(0, 9, 0, 7));
-                setBackground(selected ? BLUE_PALE
-                        : (row % 2 == 0 ? Color.WHITE : new Color(248, 250, 254)));
-                setForeground(TEXT);
-                return this;
+    /** Visual availability and payment indicators; underlying values remain unchanged. */
+    private static final class BookingBadgeRenderer extends DefaultTableCellRenderer {
+        private final boolean availability;
+        private Color pill = StudentTheme.TINT;
+
+        BookingBadgeRenderer(boolean availability) {
+            this.availability = availability;
+            setOpaque(false);
+            setHorizontalAlignment(CENTER);
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
+                boolean selected, boolean focused, int row, int column) {
+            super.getTableCellRendererComponent(table, value, selected, focused, row, column);
+            setBackground(selected ? StudentTheme.TINT
+                    : row % 2 == 0 ? Color.WHITE : StudentTheme.BACKGROUND);
+            setFont(BODY_FONT.deriveFont(Font.BOLD, 12f));
+            String status = value == null ? "" : value.toString();
+            Color ink = StudentTheme.NAVY;
+            pill = StudentTheme.TINT;
+            if (availability && value instanceof Number) {
+                int seats = ((Number) value).intValue();
+                setText(seats == 0 ? "FULL" : seats + (seats == 1 ? " seat" : " seats"));
+                if (seats == 0) {
+                    ink = AdminTheme.NEUTRAL;
+                    pill = AdminTheme.NEUTRAL_BG;
+                } else if (seats <= 2) {
+                    ink = new Color(0x8A5100);
+                    pill = new Color(0xFFF0D2);
+                } else {
+                    ink = AdminTheme.SUCCESS;
+                    pill = AdminTheme.SUCCESS_BG;
+                }
+            } else if ("PAID".equals(status)) {
+                ink = AdminTheme.SUCCESS;
+                pill = AdminTheme.SUCCESS_BG;
+            } else if ("UNPAID".equals(status)) {
+                ink = new Color(0x8A5100);
+                pill = new Color(0xFFF0D2);
+            } else if ("CANCELLED".equals(status)) {
+                ink = AdminTheme.ERROR;
+                pill = new Color(0xFCE8E8);
             }
-        });
+            setForeground(ink);
+            setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 4));
+            return this;
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            try {
+                g.setColor(getBackground());
+                g.fillRect(0, 0, getWidth(), getHeight());
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON);
+                int w = Math.max(0, Math.min(getWidth() - 8,
+                        g.getFontMetrics(getFont()).stringWidth(getText()) + 18));
+                int h = Math.min(getHeight() - 6, 22);
+                if (w > 0 && h > 0) {
+                    g.setColor(pill);
+                    g.fillRoundRect((getWidth() - w) / 2, (getHeight() - h) / 2, w, h, h, h);
+                }
+            } finally {
+                g.dispose();
+            }
+            super.paintComponent(graphics);
+        }
     }
 
     // Hints are drawn separately so empty search fields remain empty values.
