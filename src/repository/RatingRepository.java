@@ -3,6 +3,7 @@ package repository;
 
 import model.Rating;
 
+/** Stores Student ratings using the shared booking-based ratings.txt format. */
 public class RatingRepository extends BaseRepository<Rating> {
 
     public RatingRepository() {
@@ -14,6 +15,7 @@ public class RatingRepository extends BaseRepository<Rating> {
         return Rating.fromFields(fields);
     }
 
+    /** Each attended booking can be rated at most once. */
     public boolean hasRatedBooking(String bookingId) {
 
         for (Rating rating : findAll()) {

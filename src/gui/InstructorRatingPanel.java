@@ -23,14 +23,17 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Allows Students to rate attended, completed classes and review their feedback. */
 public class InstructorRatingPanel extends JPanel {
 
-    private static final Color BLUE_DARK = new Color(55, 68, 88);
-    private static final Color BLUE_PALE = new Color(237, 240, 245);
-    private static final Color TEXT = new Color(40, 51, 69);
-    private static final Color MUTED = new Color(101, 114, 132);
-    private static final Color LINE = new Color(218, 227, 239);
-    private static final Font BODY_FONT = new Font("SansSerif", Font.PLAIN, 13);
+    private static final Color TEXT = StudentTheme.TEXT;
+    private static final Color MUTED = StudentTheme.MUTED;
+    private static final Color LINE = StudentTheme.BORDER;
+    private static final Font BODY_FONT = StudentTheme.BODY;
+    private static final Color STAR_GOLD = new Color(0x986600);
+    private static final String[] SCORE_NAMES = {
+        "Poor", "Below Average", "Average", "Good", "Excellent"
+    };
 
     private final User student;
 
@@ -47,8 +50,9 @@ public class InstructorRatingPanel extends JPanel {
 
     private final JComboBox<String> instructorBox = new JComboBox<>();
     private final JComboBox<String> bookingBox = new JComboBox<>();
-    private final JComboBox<Integer> scoreBox =
-            new JComboBox<>(new Integer[]{1, 2, 3, 4, 5});
+    private final JToggleButton[] scoreButtons = new JToggleButton[5];
+    private final JLabel scoreMeaning = new JLabel();
+    private int selectedScore = 1;
 
     private final JTextArea commentArea = new JTextArea(4, 18);
     private final JLabel averageLabel = new JLabel("Select an instructor");
@@ -71,11 +75,12 @@ public class InstructorRatingPanel extends JPanel {
         this.student = student;
 
         setLayout(new BorderLayout(12, 12));
-        setBackground(Color.WHITE);
-        setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
+        setBackground(StudentTheme.BACKGROUND);
+        setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
         buildInterface();
-        styleTable(ratingsTable);
+        StudentTheme.styleTable(ratingsTable);
+        ratingsTable.getColumnModel().getColumn(2).setCellRenderer(new ScoreRenderer());
         refreshData();
 
         addComponentListener(new java.awt.event.ComponentAdapter() {
@@ -90,24 +95,13 @@ public class InstructorRatingPanel extends JPanel {
         JPanel topPanel = new JPanel(new BorderLayout(0, 16));
         topPanel.setOpaque(false);
 
-        JPanel headingPanel = new JPanel(new GridLayout(2, 1, 0, 3));
-        headingPanel.setOpaque(false);
-
-        JLabel heading = new JLabel("Instructor Rating");
-        heading.setFont(new Font("SansSerif", Font.BOLD, 21));
-        heading.setForeground(TEXT);
-
-        JLabel subheading = new JLabel(
-                "Rate your instructors after attending a class and review your feedback");
-        subheading.setFont(BODY_FONT);
-        subheading.setForeground(MUTED);
-
-        headingPanel.add(heading);
-        headingPanel.add(subheading);
-        topPanel.add(headingPanel, BorderLayout.NORTH);
+        topPanel.add(StudentTheme.pageHeader("Instructor Ratings",
+                "Rate instructors after attending a class and review your feedback"),
+                BorderLayout.NORTH);
+        topPanel.add(createRatingSummaryPanel(), BorderLayout.CENTER);
 
         JPanel instructorPanel = new JPanel(new BorderLayout(16, 0));
-        instructorPanel.setOpaque(false);
+        styleCard(instructorPanel);
 
         JPanel selector = new JPanel(new BorderLayout(0, 6));
         selector.setOpaque(false);
@@ -120,7 +114,7 @@ public class InstructorRatingPanel extends JPanel {
         instructorPanel.add(selector, BorderLayout.CENTER);
 
         JPanel averagePanel = new JPanel(new BorderLayout(0, 6));
-        averagePanel.setBackground(new Color(248, 250, 254));
+        averagePanel.setBackground(StudentTheme.BACKGROUND);
         averagePanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(LINE),
                 BorderFactory.createEmptyBorder(10, 14, 10, 14)));
@@ -128,7 +122,7 @@ public class InstructorRatingPanel extends JPanel {
 
         JLabel averageTitle = fieldLabel("Instructor average rating");
         averageLabel.setFont(new Font("SansSerif", Font.BOLD, 15));
-        averageLabel.setForeground(BLUE_DARK);
+        averageLabel.setForeground(StudentTheme.NAVY);
         averagePanel.add(averageTitle, BorderLayout.NORTH);
         averagePanel.add(averageLabel, BorderLayout.CENTER);
         instructorPanel.add(averagePanel, BorderLayout.EAST);
@@ -140,12 +134,20 @@ public class InstructorRatingPanel extends JPanel {
         contentPanel.setOpaque(false);
 
         JPanel historyPanel = new JPanel(new BorderLayout(0, 8));
-        historyPanel.setOpaque(false);
-        historyPanel.add(sectionHeading("Ratings I Have Given"), BorderLayout.NORTH);
+        styleCard(historyPanel);
+        JPanel historyHeading = new JPanel(new BorderLayout());
+        historyHeading.setOpaque(false);
+        historyHeading.add(sectionHeading("Ratings I Have Given"), BorderLayout.WEST);
+        JLabel count = fieldLabel("Records shown: 0");
+        historyHeading.add(count, BorderLayout.EAST);
+        ratingsModel.addTableModelListener(e ->
+                count.setText("Records shown: " + ratingsModel.getRowCount()));
+        historyPanel.add(historyHeading, BorderLayout.NORTH);
 
         ratingsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         ratingsTable.setFillsViewportHeight(true);
         ratingsTable.getTableHeader().setReorderingAllowed(false);
+        ratingsTable.getColumnModel().getColumn(2).setPreferredWidth(120);
         ratingsTable.getColumnModel().getColumn(3).setPreferredWidth(250);
         historyPanel.add(tableScroll(ratingsTable), BorderLayout.CENTER);
         contentPanel.add(historyPanel, BorderLayout.CENTER);
@@ -153,7 +155,7 @@ public class InstructorRatingPanel extends JPanel {
         JPanel formPanel = new JPanel();
         formPanel.setLayout(new BoxLayout(formPanel, BoxLayout.Y_AXIS));
         formPanel.setBackground(Color.WHITE);
-        formPanel.setPreferredSize(new Dimension(303, 420));
+        formPanel.setPreferredSize(new Dimension(340, 420));
         formPanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(LINE),
                 BorderFactory.createEmptyBorder(16, 14, 16, 14)));
@@ -162,9 +164,11 @@ public class InstructorRatingPanel extends JPanel {
         formTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
         formPanel.add(formTitle);
 
-        formPanel.add(Box.createVerticalStrut(14));
-        formPanel.add(createRatingScalePanel());
-        formPanel.add(Box.createVerticalStrut(17));
+        formPanel.add(Box.createVerticalStrut(8));
+        JLabel hint = fieldLabel("Choose an attended class, then select a star.");
+        hint.setAlignmentX(Component.LEFT_ALIGNMENT);
+        formPanel.add(hint);
+        formPanel.add(Box.createVerticalStrut(16));
 
         addFormLabel(formPanel, "Attended Class");
         bookingBox.setFont(BODY_FONT);
@@ -176,14 +180,10 @@ public class InstructorRatingPanel extends JPanel {
 
         formPanel.add(Box.createVerticalStrut(16));
         addFormLabel(formPanel, "Score (1 - 5)");
-        scoreBox.setFont(BODY_FONT);
-        scoreBox.setBackground(Color.WHITE);
-        scoreBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
-        scoreBox.setAlignmentX(Component.LEFT_ALIGNMENT);
-        formPanel.add(scoreBox);
+        formPanel.add(createStarSelector());
 
         formPanel.add(Box.createVerticalStrut(16));
-        addFormLabel(formPanel, "Comment (Optional)");
+        addFormLabel(formPanel, "Comment (Optional, max 200 characters)");
         commentArea.setFont(BODY_FONT);
         commentArea.setForeground(TEXT);
         commentArea.setLineWrap(true);
@@ -198,8 +198,8 @@ public class InstructorRatingPanel extends JPanel {
         formPanel.add(commentScrollPane);
 
         formPanel.add(Box.createVerticalStrut(18));
-        JButton submitButton = new JButton("Submit Rating");
-        JButton clearButton = new JButton("Clear");
+        JButton submitButton = StudentTheme.primaryButton("Submit Rating");
+        JButton clearButton = StudentTheme.secondaryButton("Clear");
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         actions.setOpaque(false);
@@ -210,60 +210,121 @@ public class InstructorRatingPanel extends JPanel {
         formPanel.add(actions);
 
         formPanel.add(Box.createVerticalGlue());
-        formPanel.add(createRatingSummaryPanel());
-        contentPanel.add(formPanel, BorderLayout.EAST);
+        // Scroll the form on smaller windows instead of clipping controls.
+        JScrollPane formScroll = new JScrollPane(formPanel,
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        formScroll.setBorder(BorderFactory.createEmptyBorder());
+        formScroll.setPreferredSize(new Dimension(350, 0));
+        formScroll.getVerticalScrollBar().setUnitIncrement(16);
+        contentPanel.add(formScroll, BorderLayout.EAST);
         add(contentPanel, BorderLayout.CENTER);
 
         instructorBox.addActionListener(e -> updateInstructorAverage());
         submitButton.addActionListener(e -> submitRating());
         clearButton.addActionListener(e -> {
-            scoreBox.setSelectedIndex(0);
+            setSelectedScore(1);
             commentArea.setText("");
         });
     }
 
-    private JPanel createRatingScalePanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+    /** Five keyboard-accessible choices share one rating value. */
+    private JPanel createStarSelector() {
+        JPanel panel = new JPanel(new BorderLayout(0, 7));
         panel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        panel.setBackground(new Color(248, 250, 254));
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(LINE),
-                BorderFactory.createEmptyBorder(9, 10, 9, 10)));
+        panel.setOpaque(false);
+        JPanel stars = new JPanel(new GridLayout(1, 5, 5, 0));
+        stars.setOpaque(false);
+        ButtonGroup group = new ButtonGroup();
+        for (int i = 0; i < scoreButtons.length; i++) {
+            final int score = i + 1;
+            JToggleButton button = new StarButton();
+            button.setFont(new Font("SansSerif", Font.PLAIN, 23));
+            button.setMargin(new Insets(3, 1, 3, 1));
+            button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            button.setToolTipText(score + "/5 - " + SCORE_NAMES[i]);
+            button.getAccessibleContext().setAccessibleName(button.getToolTipText());
+            button.addActionListener(e -> setSelectedScore(score));
+            group.add(button);
+            scoreButtons[i] = button;
+            stars.add(button);
+        }
+        scoreMeaning.setFont(BODY_FONT.deriveFont(Font.BOLD));
+        scoreMeaning.setForeground(StudentTheme.NAVY);
+        panel.add(stars, BorderLayout.CENTER);
+        panel.add(scoreMeaning, BorderLayout.SOUTH);
+        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 79));
+        setSelectedScore(selectedScore);
+        return panel;
+    }
 
-        JLabel heading = sectionHeading("Rating Scale");
-        heading.setAlignmentX(Component.LEFT_ALIGNMENT);
-        panel.add(heading);
-        panel.add(Box.createVerticalStrut(7));
-
-        String[] labels = {
-            "Excellent", "Good", "Average", "Below Average", "Poor"
-        };
-
-        for (int score = 5; score >= 1; score--) {
-            JPanel row = new JPanel(new BorderLayout(5, 0));
-            row.setOpaque(false);
-            row.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-            JLabel stars = new JLabel("★".repeat(score));
-            stars.setFont(new Font("SansSerif", Font.PLAIN, 13));
-            stars.setForeground(new Color(168, 121, 38));
-            row.add(stars, BorderLayout.WEST);
-
-            JLabel meaning = fieldLabel(labels[5 - score]);
-            meaning.setHorizontalAlignment(SwingConstants.RIGHT);
-            row.add(meaning, BorderLayout.CENTER);
-            row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 23));
-            panel.add(row);
+    /** Paint flat, rounded stars independently of the platform look-and-feel. */
+    private static final class StarButton extends JToggleButton {
+        StarButton() {
+            setOpaque(false);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setRolloverEnabled(true);
+            setBorder(BorderFactory.createEmptyBorder(3, 1, 3, 1));
         }
 
-        return panel;
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            try {
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON);
+                g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                        RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                int w = getWidth() - 1;
+                int h = getHeight() - 1;
+                if (w < 1 || h < 1) return;
+
+                boolean active = isEnabled();
+                boolean highlighted = active && (isSelected()
+                        || getModel().isRollover() || getModel().isPressed());
+                g.setColor(!active ? StudentTheme.BACKGROUND
+                        : highlighted ? StudentTheme.TINT : Color.WHITE);
+                g.fillRoundRect(0, 0, w, h, 10, 10);
+                g.setColor(active && (isSelected() || hasFocus())
+                        ? StudentTheme.NAVY : StudentTheme.BORDER);
+                g.drawRoundRect(0, 0, w, h, 10, 10);
+
+                g.setFont(getFont());
+                g.setColor(active ? getForeground() : StudentTheme.MUTED);
+                FontMetrics fm = g.getFontMetrics();
+                String label = getText();
+                if (label != null) {
+                    g.drawString(label, (getWidth() - fm.stringWidth(label)) / 2,
+                            (getHeight() - fm.getHeight()) / 2 + fm.getAscent());
+                }
+                // Preserve a visible keyboard focus indicator.
+                if (active && hasFocus() && w > 8 && h > 8) {
+                    g.setColor(StudentTheme.NAVY);
+                    g.drawRoundRect(3, 3, w - 6, h - 6, 7, 7);
+                }
+            } finally {
+                g.dispose();
+            }
+        }
+    }
+
+    /** Update the star display and the score used by the existing submit workflow. */
+    private void setSelectedScore(int score) {
+        selectedScore = score;
+        for (int i = 0; i < scoreButtons.length; i++) {
+            JToggleButton button = scoreButtons[i];
+            button.setText(i < score ? "★" : "☆");
+            button.setForeground(i < score ? STAR_GOLD : StudentTheme.MUTED);
+            button.setSelected(i + 1 == score);
+        }
+        scoreMeaning.setText(score + " / 5 - " + SCORE_NAMES[score - 1]);
     }
 
     private JPanel createRatingSummaryPanel() {
         JPanel panel = new JPanel(new BorderLayout(0, 9));
         panel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        panel.setOpaque(false);
+        styleCard(panel);
 
         panel.add(sectionHeading("Your Rating Summary"), BorderLayout.NORTH);
 
@@ -278,13 +339,13 @@ public class InstructorRatingPanel extends JPanel {
 
     private JPanel createSummaryCard(String title, JLabel value) {
         JPanel card = new JPanel(new BorderLayout(0, 7));
-        card.setBackground(new Color(248, 250, 254));
+        card.setBackground(StudentTheme.BACKGROUND);
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(LINE),
                 BorderFactory.createEmptyBorder(10, 9, 10, 9)));
         card.add(fieldLabel(title), BorderLayout.NORTH);
-        value.setFont(new Font("SansSerif", Font.BOLD, 15));
-        value.setForeground(BLUE_DARK);
+        value.setFont(BODY_FONT.deriveFont(Font.BOLD, 21f));
+        value.setForeground(StudentTheme.NAVY);
         card.add(value, BorderLayout.CENTER);
         return card;
     }
@@ -306,7 +367,7 @@ public class InstructorRatingPanel extends JPanel {
     private static JLabel sectionHeading(String text) {
         JLabel label = new JLabel(text);
         label.setFont(new Font("SansSerif", Font.BOLD, 15));
-        label.setForeground(TEXT);
+        label.setForeground(StudentTheme.NAVY);
         return label;
     }
 
@@ -317,32 +378,30 @@ public class InstructorRatingPanel extends JPanel {
         return scroll;
     }
 
-    private static void styleTable(JTable table) {
-        table.setFont(BODY_FONT);
-        table.setForeground(TEXT);
-        table.setRowHeight(30);
-        table.setGridColor(LINE);
-        table.setShowVerticalLines(false);
-        table.setSelectionBackground(BLUE_PALE);
-        table.setSelectionForeground(TEXT);
-        table.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
-        table.getTableHeader().setBackground(BLUE_PALE);
-        table.getTableHeader().setForeground(BLUE_DARK);
-        table.getTableHeader().setPreferredSize(new Dimension(0, 34));
-        table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(
-                    JTable table, Object value, boolean selected, boolean focused,
-                    int row, int column) {
-                super.getTableCellRendererComponent(
-                        table, value, selected, focused, row, column);
-                setBorder(BorderFactory.createEmptyBorder(0, 9, 0, 7));
-                setBackground(selected ? BLUE_PALE
-                        : (row % 2 == 0 ? Color.WHITE : new Color(248, 250, 254)));
-                setForeground(TEXT);
-                return this;
+    private static void styleCard(JPanel panel) {
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(AdminTheme.cardBorder());
+    }
+
+    /** Render saved scores as stars without changing the underlying numeric values. */
+    private static final class ScoreRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
+                boolean selected, boolean focused, int row, int column) {
+            super.getTableCellRendererComponent(table, value, selected, focused, row, column);
+            setBackground(selected ? StudentTheme.TINT
+                    : row % 2 == 0 ? Color.WHITE : StudentTheme.BACKGROUND);
+            setForeground(STAR_GOLD);
+            setFont(BODY_FONT.deriveFont(Font.BOLD, 13f));
+            setBorder(BorderFactory.createEmptyBorder(0, 7, 0, 7));
+            if (value instanceof Number) {
+                int score = ((Number) value).intValue();
+                if (score >= 1 && score <= 5) {
+                    setText("★".repeat(score) + "☆".repeat(5 - score) + "  " + score + "/5");
+                }
             }
-        });
+            return this;
+        }
     }
 
     private void refreshData() {
@@ -515,7 +574,7 @@ public class InstructorRatingPanel extends JPanel {
             return;
         }
 
-        int score = (Integer) scoreBox.getSelectedItem();
+        int score = selectedScore;
 
         String comment = commentArea.getText().trim();
 
@@ -586,9 +645,9 @@ public class InstructorRatingPanel extends JPanel {
             return false;
         }
 
-        // The booking must belong to the logged-in student.
+        // Only the logged-in Student's active, paid bookings are eligible.
         if (!booking.getStudentId().equals(student.getId())
-                || !booking.isBooked()) {
+                || !booking.canAttend()) {
             return false;
         }
 

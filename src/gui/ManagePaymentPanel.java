@@ -17,14 +17,13 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Manages Student payments, payment history, summaries and receipt access. */
 public class ManagePaymentPanel extends JPanel {
 
-    private static final Color BLUE_DARK = new Color(55, 68, 88);
-    private static final Color BLUE_PALE = new Color(237, 240, 245);
-    private static final Color TEXT = new Color(40, 51, 69);
-    private static final Color MUTED = new Color(101, 114, 132);
-    private static final Color LINE = new Color(218, 227, 239);
-    private static final Font BODY_FONT = new Font("SansSerif", Font.PLAIN, 13);
+    private static final Color TEXT = StudentTheme.TEXT;
+    private static final Color MUTED = StudentTheme.MUTED;
+    private static final Color LINE = StudentTheme.BORDER;
+    private static final Font BODY_FONT = StudentTheme.BODY;
 
     private final User student;
 
@@ -46,7 +45,7 @@ public class ManagePaymentPanel extends JPanel {
             new DefaultTableModel(
                     new String[]{
                         "Payment ID", "Class", "Paid On",
-                        "Method", "Amount (RM)"
+                        "Method", "Amount (RM)", "Status"
                     }, 0) {
                 @Override
                 public boolean isCellEditable(int row, int column) {
@@ -63,7 +62,8 @@ public class ManagePaymentPanel extends JPanel {
                 "Card", "Cash", "Online banking"
             });
 
-    private final JButton payButton = new JButton("Pay Now");
+    private final JButton payButton = StudentTheme.primaryButton("Pay Now");
+    private final JProgressBar completionBar = new JProgressBar(0, 100);
     private final JLabel totalPaidValue = summaryValueLabel();
     private final JLabel outstandingValue = summaryValueLabel();
     private final JLabel paymentsMadeValue = summaryValueLabel();
@@ -75,11 +75,12 @@ public class ManagePaymentPanel extends JPanel {
         this.student = student;
 
         setLayout(new BorderLayout(12, 12));
-        setBackground(Color.WHITE);
-        setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
+        setBackground(StudentTheme.BACKGROUND);
+        setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
         buildInterface();
-        styleTable(paymentTable);
+        StudentTheme.styleTable(paymentTable);
+        paymentTable.getColumnModel().getColumn(5).setCellRenderer(new PaymentStatusRenderer());
         refreshData();
 
         // Reload payments when returning to the screen after a booking or payment change.
@@ -95,27 +96,18 @@ public class ManagePaymentPanel extends JPanel {
         JPanel topPanel = new JPanel(new BorderLayout(0, 14));
         topPanel.setOpaque(false);
 
-        JPanel headingPanel = new JPanel(new GridLayout(2, 1, 0, 3));
-        headingPanel.setOpaque(false);
-
-        JLabel heading = new JLabel("Manage Payment");
-        heading.setFont(new Font("SansSerif", Font.BOLD, 21));
-        heading.setForeground(TEXT);
-
-        JLabel subheading = new JLabel("Pay for your classes and review payment history");
-        subheading.setFont(BODY_FONT);
-        subheading.setForeground(MUTED);
-
-        headingPanel.add(heading);
-        headingPanel.add(subheading);
-        topPanel.add(headingPanel, BorderLayout.NORTH);
+        topPanel.add(StudentTheme.pageHeader("Manage Payment",
+                "Pay for your classes and review payment history"), BorderLayout.NORTH);
+        topPanel.add(buildPaymentSummary(), BorderLayout.CENTER);
 
         styleField(searchField);
         styleField(fromDateField);
         styleField(toDateField);
+        fromDateField.setPreferredSize(new Dimension(116, 32));
+        toDateField.setPreferredSize(new Dimension(116, 32));
 
         JPanel filterPanel = new JPanel(new GridBagLayout());
-        filterPanel.setOpaque(false);
+        styleCard(filterPanel);
         GridBagConstraints gc = new GridBagConstraints();
         gc.gridy = 0;
         gc.anchor = GridBagConstraints.WEST;
@@ -142,8 +134,8 @@ public class ManagePaymentPanel extends JPanel {
         gc.gridx = 2;
         filterPanel.add(toDateField, gc);
 
-        JButton filterButton = new JButton("Filter");
-        JButton resetButton = new JButton("Reset");
+        JButton filterButton = StudentTheme.primaryButton("Filter");
+        JButton resetButton = StudentTheme.secondaryButton("Reset");
         JPanel filterActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         filterActions.setOpaque(false);
         filterActions.add(filterButton);
@@ -160,8 +152,15 @@ public class ManagePaymentPanel extends JPanel {
         contentPanel.setOpaque(false);
 
         JPanel historyPanel = new JPanel(new BorderLayout(0, 8));
-        historyPanel.setOpaque(false);
-        historyPanel.add(sectionHeading("My Payment History"), BorderLayout.NORTH);
+        styleCard(historyPanel);
+        JPanel historyHeading = new JPanel(new BorderLayout());
+        historyHeading.setOpaque(false);
+        historyHeading.add(sectionHeading("My Payment History"), BorderLayout.WEST);
+        JLabel count = fieldLabel("Records shown: 0");
+        historyHeading.add(count, BorderLayout.EAST);
+        paymentModel.addTableModelListener(e ->
+                count.setText("Records shown: " + paymentModel.getRowCount()));
+        historyPanel.add(historyHeading, BorderLayout.NORTH);
 
         paymentTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         paymentTable.setFillsViewportHeight(true);
@@ -169,7 +168,7 @@ public class ManagePaymentPanel extends JPanel {
         paymentTable.getColumnModel().getColumn(1).setPreferredWidth(180);
         historyPanel.add(tableScroll(paymentTable), BorderLayout.CENTER);
 
-        JButton receiptButton = new JButton("View Receipt");
+        JButton receiptButton = StudentTheme.secondaryButton("View Receipt");
         receiptButton.setEnabled(false);
 
         JPanel receiptActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 5));
@@ -217,6 +216,8 @@ public class ManagePaymentPanel extends JPanel {
         formPanel.add(fieldLabel("Amount (RM)"), fg);
         amountField.setEditable(false);
         styleField(amountField);
+        amountField.setBackground(StudentTheme.BACKGROUND);
+        amountField.setFont(BODY_FONT.deriveFont(Font.BOLD, 16f));
         fg.gridy++;
         fg.insets = new Insets(0, 0, 6, 0);
         formPanel.add(amountField, fg);
@@ -231,7 +232,7 @@ public class ManagePaymentPanel extends JPanel {
         fg.insets = new Insets(0, 0, 12, 0);
         formPanel.add(paymentMethodBox, fg);
 
-        JButton clearButton = new JButton("Clear");
+        JButton clearButton = StudentTheme.secondaryButton("Clear");
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         buttonPanel.setOpaque(false);
         payButton.setEnabled(false);
@@ -245,17 +246,7 @@ public class ManagePaymentPanel extends JPanel {
         JPanel formColumn = new JPanel(new BorderLayout());
         formColumn.setOpaque(false);
         formColumn.setPreferredSize(new Dimension(285, 0));
-        JPanel rightPanels = new JPanel();
-        rightPanels.setOpaque(false);
-        rightPanels.setLayout(new BoxLayout(rightPanels, BoxLayout.Y_AXIS));
-        formPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        rightPanels.add(formPanel);
-        rightPanels.add(Box.createVerticalStrut(14));
-
-        JPanel summaryPanel = buildPaymentSummary();
-        summaryPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        rightPanels.add(summaryPanel);
-        formColumn.add(rightPanels, BorderLayout.NORTH);
+        formColumn.add(formPanel, BorderLayout.NORTH);
         contentPanel.add(formColumn, BorderLayout.EAST);
         add(contentPanel, BorderLayout.CENTER);
 
@@ -279,30 +270,37 @@ public class ManagePaymentPanel extends JPanel {
     private JPanel buildPaymentSummary() {
         JPanel panel = new JPanel(new BorderLayout(0, 12));
         panel.setBackground(Color.WHITE);
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(LINE),
-                BorderFactory.createEmptyBorder(14, 14, 14, 14)));
+        styleCard(panel);
         panel.add(sectionHeading("Payment Summary"), BorderLayout.NORTH);
 
-        JPanel values = new JPanel(new GridLayout(3, 2, 9, 9));
+        JPanel values = new JPanel(new GridLayout(2, 3, 9, 9));
         values.setOpaque(false);
         values.add(summaryCard("Total Paid", totalPaidValue));
         values.add(summaryCard("Outstanding", outstandingValue));
         values.add(summaryCard("Payments Made", paymentsMadeValue));
         values.add(summaryCard("Unpaid Bookings", unpaidBookingsValue));
         values.add(summaryCard("Total Bookings", totalBookingsValue));
-        values.add(summaryCard("Payment Completion", paymentCompletionValue));
+        JPanel completionCard = summaryCard("Payment Completion", paymentCompletionValue);
+        completionBar.setUI(new javax.swing.plaf.basic.BasicProgressBarUI());
+        completionBar.setForeground(StudentTheme.NAVY);
+        completionBar.setBackground(StudentTheme.TINT);
+        completionBar.setBorderPainted(false);
+        completionBar.setPreferredSize(new Dimension(80, 6));
+        completionBar.getAccessibleContext().setAccessibleName("Payment completion percentage");
+        completionCard.add(completionBar, BorderLayout.SOUTH);
+        values.add(completionCard);
         panel.add(values, BorderLayout.CENTER);
         return panel;
     }
 
     private static JPanel summaryCard(String title, JLabel value) {
         JPanel card = new JPanel(new BorderLayout(0, 7));
-        card.setBackground(new Color(248, 250, 254));
+        card.setBackground(StudentTheme.BACKGROUND);
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(LINE),
-                BorderFactory.createEmptyBorder(12, 9, 12, 9)));
+                BorderFactory.createEmptyBorder(7, 12, 7, 12)));
         JLabel name = fieldLabel(title);
+        name.setToolTipText(title);
         card.add(name, BorderLayout.NORTH);
         card.add(value, BorderLayout.CENTER);
         return card;
@@ -310,8 +308,8 @@ public class ManagePaymentPanel extends JPanel {
 
     private static JLabel summaryValueLabel() {
         JLabel value = new JLabel("—");
-        value.setFont(new Font("SansSerif", Font.BOLD, 16));
-        value.setForeground(BLUE_DARK);
+        value.setFont(BODY_FONT.deriveFont(Font.BOLD, 21f));
+        value.setForeground(StudentTheme.NAVY);
         return value;
     }
 
@@ -360,6 +358,9 @@ public class ManagePaymentPanel extends JPanel {
         unpaidBookingsValue.setText(Integer.toString(unpaidBookings));
         totalBookingsValue.setText(Integer.toString(totalBookings));
         paymentCompletionValue.setText(String.format("%.0f%%", paymentCompletion));
+        // The progress bar shows the percentage of active bookings that are paid.
+        completionBar.setValue((int) Math.round(paymentCompletion));
+        outstandingValue.setForeground(outstanding > 0 ? new Color(0x8A5100) : StudentTheme.NAVY);
     }
 
     private static JLabel fieldLabel(String text) {
@@ -372,7 +373,7 @@ public class ManagePaymentPanel extends JPanel {
     private static JLabel sectionHeading(String text) {
         JLabel label = new JLabel(text);
         label.setFont(new Font("SansSerif", Font.BOLD, 15));
-        label.setForeground(TEXT);
+        label.setForeground(StudentTheme.NAVY);
         return label;
     }
 
@@ -393,32 +394,54 @@ public class ManagePaymentPanel extends JPanel {
         return scroll;
     }
 
-    private static void styleTable(JTable table) {
-        table.setFont(BODY_FONT);
-        table.setForeground(TEXT);
-        table.setRowHeight(30);
-        table.setGridColor(LINE);
-        table.setShowVerticalLines(false);
-        table.setSelectionBackground(BLUE_PALE);
-        table.setSelectionForeground(TEXT);
-        table.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
-        table.getTableHeader().setBackground(BLUE_PALE);
-        table.getTableHeader().setForeground(BLUE_DARK);
-        table.getTableHeader().setPreferredSize(new Dimension(0, 34));
-        table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(
-                    JTable t, Object value, boolean selected, boolean focused,
-                    int row, int column) {
-                super.getTableCellRendererComponent(
-                        t, value, selected, focused, row, column);
-                setBorder(BorderFactory.createEmptyBorder(0, 9, 0, 7));
-                setBackground(selected ? BLUE_PALE
-                        : (row % 2 == 0 ? Color.WHITE : new Color(248, 250, 254)));
-                setForeground(TEXT);
-                return this;
+    private static void styleCard(JPanel panel) {
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(AdminTheme.cardBorder());
+    }
+
+    /** Display the stored payment status without changing the receipt lookup column. */
+    private static final class PaymentStatusRenderer extends DefaultTableCellRenderer {
+        private Color pill = AdminTheme.NEUTRAL_BG;
+
+        PaymentStatusRenderer() {
+            setOpaque(false);
+            setHorizontalAlignment(CENTER);
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
+                boolean selected, boolean focused, int row, int column) {
+            super.getTableCellRendererComponent(table, value, selected, focused, row, column);
+            setBackground(selected ? StudentTheme.TINT
+                    : row % 2 == 0 ? Color.WHITE : StudentTheme.BACKGROUND);
+            setFont(BODY_FONT.deriveFont(Font.BOLD, 12f));
+            boolean paid = "PAID".equals(value);
+            pill = paid ? AdminTheme.SUCCESS_BG : AdminTheme.NEUTRAL_BG;
+            setForeground(paid ? AdminTheme.SUCCESS : AdminTheme.NEUTRAL);
+            setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 4));
+            return this;
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            try {
+                g.setColor(getBackground());
+                g.fillRect(0, 0, getWidth(), getHeight());
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON);
+                int w = Math.min(getWidth() - 8,
+                        g.getFontMetrics(getFont()).stringWidth(getText()) + 18);
+                int h = Math.min(getHeight() - 6, 22);
+                if (w > 0 && h > 0) {
+                    g.setColor(pill);
+                    g.fillRoundRect((getWidth() - w) / 2, (getHeight() - h) / 2, w, h, h, h);
+                }
+            } finally {
+                g.dispose();
             }
-        });
+            super.paintComponent(graphics);
+        }
     }
 
     // Draw the hint without storing it as input text.
@@ -534,7 +557,8 @@ public class ManagePaymentPanel extends JPanel {
                 classLabel,
                 payment.getPaidDate(),
                 payment.getMethod(),
-                String.format("%.2f", payment.getAmount())
+                String.format("%.2f", payment.getAmount()),
+                payment.getStatus()
             });
         }
     }
