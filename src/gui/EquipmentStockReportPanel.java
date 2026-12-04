@@ -49,8 +49,8 @@ public class EquipmentStockReportPanel extends JPanel {
     private final EquipmentService service = new EquipmentService();
     private List<Equipment> currentItems = new ArrayList<>();
     
-    private final HintTextField idFilter = new HintTextField("eg. EQP001", 10);
-    private final HintTextField nameFilter = new HintTextField("eg. Laptop", 16);
+    private final HintTextField idFilter = new HintTextField("eg. EQP001", 6);
+    private final HintTextField nameFilter = new HintTextField("eg. Laptop", 9);
     private final JComboBox<String> stockLevelFilter = new JComboBox<>(service.getStockLevelOptions());
     private final SortableTable table = new SortableTable("Equipment ID", "Name", "Category", "In stock", "Minimum", "Stock level");
     
@@ -84,13 +84,16 @@ public class EquipmentStockReportPanel extends JPanel {
         searchButton.setForeground(Color.WHITE);
 
         JButton resetButton = new JButton("Reset");
-        JButton exportButton = new JButton("Export to CSV");
+        JButton exportButton = new JButton("Export CSV");
+        JButton orderSlipButton = new JButton("Restock Slip");
+
        
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         buttons.add(searchButton);
         buttons.add(resetButton);
         buttons.add(exportButton);
+        buttons.add(orderSlipButton);
         buttons.setOpaque(false);
 
         JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
@@ -143,6 +146,15 @@ public class EquipmentStockReportPanel extends JPanel {
             refresh();
         });
         exportButton.addActionListener(e -> exportCsv());
+
+        orderSlipButton.addActionListener(e -> {
+            try {
+                RestockOrderDialog.showDialog(this, service.findAll());
+            } catch (DataException ex) {
+                errorLabel.setForeground(ERROR_RED);
+                errorLabel.setText("Could not generate restock order slip: " + ex.getMessage());
+            }
+        });
 
         addComponentListener(new ComponentAdapter(){
             @Override 
