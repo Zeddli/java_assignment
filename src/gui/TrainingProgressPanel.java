@@ -24,17 +24,16 @@ import java.util.Set;
 
 public class TrainingProgressPanel extends JPanel {
 
-    private static final Color TEXT = new Color(40, 51, 69);
-    private static final Color MUTED = new Color(101, 114, 132);
-    private static final Color BLUE = new Color(69, 84, 109);
-    private static final Color BORDER = new Color(218, 227, 239);
-    private static final Color PALE = new Color(246, 248, 251);
+    private static final Color TEXT = StudentTheme.TEXT;
+    private static final Color MUTED = StudentTheme.MUTED;
+    private static final Color BLUE = StudentTheme.NAVY;
+    private static final Color BORDER = StudentTheme.BORDER;
+    private static final Color PALE = StudentTheme.BACKGROUND;
     private static final Color[] CHART_COLORS = {
-        new Color(69, 84, 109), new Color(111, 137, 165),
-        new Color(162, 186, 207), new Color(199, 211, 224),
-        new Color(143, 157, 171), new Color(94, 111, 130)
+        BLUE, new Color(0x32628E), new Color(0x6893B9),
+        new Color(0x9FBBD4), new Color(0x527997), new Color(0x7895AC)
     };
-    private static final Font BODY = new Font("SansSerif", Font.PLAIN, 13);
+    private static final Font BODY = StudentTheme.BODY;
     private static final DateTimeFormatter DATE_TIME =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
@@ -53,7 +52,7 @@ public class TrainingProgressPanel extends JPanel {
     public TrainingProgressPanel(User student) {
         this.student = student;
         setLayout(new BorderLayout());
-        setBackground(Color.WHITE);
+        setBackground(PALE);
         buildInterface();
         refreshProgress();
         addComponentListener(new java.awt.event.ComponentAdapter() {
@@ -66,30 +65,20 @@ public class TrainingProgressPanel extends JPanel {
 
     private void buildInterface() {
         JPanel page = new JPanel(new BorderLayout(0, 18));
-        page.setBackground(Color.WHITE);
-        page.setBorder(BorderFactory.createEmptyBorder(22, 24, 22, 24));
-
-        JPanel heading = new JPanel(new BorderLayout(0, 5));
-        heading.setOpaque(false);
-        JLabel title = new JLabel("My Training Progress");
-        title.setFont(new Font("SansSerif", Font.BOLD, 22));
-        title.setForeground(TEXT);
-        JLabel subtitle = new JLabel("Your attendance and training activity at a glance");
-        subtitle.setFont(BODY);
-        subtitle.setForeground(MUTED);
-        heading.add(title, BorderLayout.NORTH);
-        heading.add(subtitle, BorderLayout.SOUTH);
-        page.add(heading, BorderLayout.NORTH);
+        page.setBackground(PALE);
+        page.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        page.add(StudentTheme.pageHeader("My Training Progress",
+                "Your attendance and training activity at a glance"), BorderLayout.NORTH);
 
         JPanel main = new JPanel(new BorderLayout(0, 18));
         main.setOpaque(false);
 
         JPanel cards = new JPanel(new GridLayout(1, 4, 12, 0));
         cards.setOpaque(false);
-        cards.add(statCard("Classes Attended", attendedValue));
-        cards.add(statCard("Attendance Rate", rateValue));
-        cards.add(statCard("Upcoming Classes", upcomingValue));
-        cards.add(statCard("Training Hours", hoursValue));
+        cards.add(statCard("Classes Attended", attendedValue, "Completed sessions", 0));
+        cards.add(statCard("Attendance Rate", rateValue, "Recorded attendance", 1));
+        cards.add(statCard("Upcoming Classes", upcomingValue, "Paid future sessions", 2));
+        cards.add(statCard("Training Hours", hoursValue, "Total time attended", 3));
         main.add(cards, BorderLayout.NORTH);
 
         JPanel charts = new JPanel(new GridLayout(1, 2, 16, 0));
@@ -97,17 +86,17 @@ public class TrainingProgressPanel extends JPanel {
         charts.add(chartCard("Classes Attended by Discipline", barChart));
         charts.add(chartCard("Attendance Breakdown", pieChart));
         main.add(charts, BorderLayout.CENTER);
-        main.setPreferredSize(new Dimension(880, 460));
+        main.setPreferredSize(new Dimension(850, 440));
 
         JScrollPane scroll = new JScrollPane(main);
         scroll.setBorder(null);
         scroll.getVerticalScrollBar().setUnitIncrement(16);
-        scroll.getViewport().setBackground(Color.WHITE);
+        scroll.getViewport().setBackground(PALE);
         page.add(scroll, BorderLayout.CENTER);
 
         JPanel footer = new JPanel(new BorderLayout());
         footer.setOpaque(false);
-        JLabel note = new JLabel("Upcoming classes are paid future bookings. Attendance uses completed classes only.");
+        JLabel note = new JLabel("Attendance counts PRESENT and LATE; unrecorded sessions are excluded.");
         note.setForeground(MUTED);
         note.setFont(new Font("SansSerif", Font.PLAIN, 12));
         footer.add(note, BorderLayout.WEST);
@@ -117,23 +106,74 @@ public class TrainingProgressPanel extends JPanel {
 
     private static JLabel valueLabel() {
         JLabel label = new JLabel("—");
-        label.setFont(new Font("SansSerif", Font.BOLD, 23));
-        label.setForeground(TEXT);
+        label.setFont(new Font("SansSerif", Font.BOLD, 30));
+        label.setForeground(BLUE);
         return label;
     }
 
-    private static JPanel statCard(String title, JLabel value) {
-        JPanel card = new JPanel(new BorderLayout(0, 10));
-        card.setBackground(PALE);
+    private static JPanel statCard(String title, JLabel value, String detail, int iconType) {
+        JPanel card = new JPanel(new BorderLayout(0, 9));
+        card.setBackground(Color.WHITE);
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BORDER),
                 BorderFactory.createEmptyBorder(15, 14, 15, 14)));
+        JPanel heading = new JPanel(new BorderLayout(6, 0));
+        heading.setOpaque(false);
         JLabel name = new JLabel(title);
-        name.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        name.setFont(BODY.deriveFont(12f));
         name.setForeground(MUTED);
-        card.add(name, BorderLayout.NORTH);
+        heading.add(name, BorderLayout.CENTER);
+        heading.add(new JLabel(new StatIcon(iconType)), BorderLayout.EAST);
+        JLabel caption = new JLabel(detail);
+        caption.setFont(BODY.deriveFont(11f));
+        caption.setForeground(MUTED);
+        card.add(heading, BorderLayout.NORTH);
         card.add(value, BorderLayout.CENTER);
+        card.add(caption, BorderLayout.SOUTH);
         return card;
+    }
+
+    /** Small vector icons stay sharp without extra image resources. */
+    private static final class StatIcon implements Icon {
+        private final int type;
+        StatIcon(int type) { this.type = type; }
+        public int getIconWidth() { return 32; }
+        public int getIconHeight() { return 32; }
+        public void paintIcon(Component c, Graphics graphics, int x, int y) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            try {
+                g.translate(x, y);
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON);
+                g.setColor(StudentTheme.TINT);
+                g.fillRoundRect(0, 0, 32, 32, 10, 10);
+                g.setColor(BLUE);
+                g.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                switch (type) {
+                    case 0:
+                        g.drawOval(7, 7, 18, 18);
+                        g.drawPolyline(new int[]{11, 15, 21}, new int[]{16, 20, 12}, 3);
+                        break;
+                    case 1:
+                        g.drawArc(7, 7, 18, 18, 0, 360);
+                        g.setStroke(new BasicStroke(3f));
+                        g.drawArc(7, 7, 18, 18, 90, -270);
+                        break;
+                    case 2:
+                        g.drawRoundRect(7, 9, 18, 16, 3, 3);
+                        g.drawLine(7, 14, 25, 14);
+                        g.drawLine(12, 6, 12, 11);
+                        g.drawLine(20, 6, 20, 11);
+                        break;
+                    default:
+                        g.drawOval(7, 7, 18, 18);
+                        g.drawLine(16, 16, 16, 10);
+                        g.drawLine(16, 16, 21, 19);
+                }
+            } finally {
+                g.dispose();
+            }
+        }
     }
 
     private static JPanel chartCard(String title, JComponent chart) {
@@ -144,7 +184,7 @@ public class TrainingProgressPanel extends JPanel {
                 BorderFactory.createEmptyBorder(15, 14, 15, 14)));
         JLabel name = new JLabel(title);
         name.setFont(new Font("SansSerif", Font.BOLD, 15));
-        name.setForeground(TEXT);
+        name.setForeground(BLUE);
         chart.setPreferredSize(new Dimension(385, 305));
         card.add(name, BorderLayout.NORTH);
         card.add(chart, BorderLayout.CENTER);
@@ -157,6 +197,7 @@ public class TrainingProgressPanel extends JPanel {
         for (ClassSession session : classRepository.findAll()) {
             sessions.put(session.getId(), session);
         }
+        // Only active, paid future bookings count towards upcoming sessions.
         int upcoming = 0;
         LocalDateTime now = LocalDateTime.now();
         for (Booking booking : bookingRepository.findAll()) {
@@ -226,6 +267,7 @@ public class TrainingProgressPanel extends JPanel {
             }
         }
 
+        // Exclude unrecorded sessions; both PRESENT and LATE count as attended.
         int recorded = present + late + absent;
         attendedValue.setText(String.valueOf(present + late));
         rateValue.setText(recorded == 0 ? "N/A"
@@ -262,7 +304,8 @@ public class TrainingProgressPanel extends JPanel {
                     emptyMessage(g, getWidth(), getHeight(), "No attended classes recorded");
                     return;
                 }
-                int scale = Math.max(4, maximum);
+                // Use a multiple of four so every grid label matches its height.
+                int scale = Math.max(4, ((maximum + 3) / 4) * 4);
                 g.setFont(new Font("SansSerif", Font.PLAIN, 11));
                 for (int tick = 0; tick <= 4; tick++) {
                     int y = top + usableHeight - tick * usableHeight / 4;
@@ -274,12 +317,12 @@ public class TrainingProgressPanel extends JPanel {
                 int slot = usableWidth / Math.max(1, values.size());
                 int i = 0;
                 for (Map.Entry<String, Integer> entry : values.entrySet()) {
-                    int barWidth = Math.max(12, Math.min(48, slot - 22));
+                    int barWidth = Math.max(12, Math.min(64, slot - 22));
                     int x = left + i * slot + (slot - barWidth) / 2;
                     int barHeight = entry.getValue() * usableHeight / scale;
                     int y = top + usableHeight - barHeight;
                     g.setColor(CHART_COLORS[i % CHART_COLORS.length]);
-                    g.fillRoundRect(x, y, barWidth, barHeight, 6, 6);
+                    if (barHeight > 0) g.fillRoundRect(x, y, barWidth, barHeight, 10, 10);
                     g.setColor(TEXT);
                     String count = String.valueOf(entry.getValue());
                     g.drawString(count, x + (barWidth - g.getFontMetrics().stringWidth(count)) / 2,
@@ -299,8 +342,8 @@ public class TrainingProgressPanel extends JPanel {
     private static class AttendancePieChart extends JPanel {
         private int[] values = new int[3];
         private final String[] labels = {"Present", "Late", "Absent"};
-        private final Color[] colors = {BLUE, new Color(127, 151, 176),
-            new Color(210, 220, 231)};
+        private final Color[] colors = {BLUE, new Color(0xD5A044),
+            new Color(0xC56B73)};
 
         AttendancePieChart() { setOpaque(false); }
 
@@ -321,10 +364,12 @@ public class TrainingProgressPanel extends JPanel {
                     emptyMessage(g, getWidth(), getHeight(), "No attendance records yet");
                     return;
                 }
-                int diameter = Math.max(80, Math.min(getWidth() - 60, getHeight() - 100));
+                int diameter = Math.min(260, Math.min(getWidth() - 32, getHeight() - 100));
+                if (diameter < 50) return;
                 int x = (getWidth() - diameter) / 2;
-                int y = 12;
+                int y = Math.max(8, (getHeight() - 66 - diameter) / 2);
                 double start = 90;
+                // Use the same three attendance counts as the original pie chart.
                 for (int i = 0; i < values.length; i++) {
                     if (values[i] == 0) continue;
                     double angle = values[i] * 360.0 / total;
@@ -333,22 +378,37 @@ public class TrainingProgressPanel extends JPanel {
                             start, -angle, Arc2D.PIE));
                     start -= angle;
                 }
-                g.setFont(new Font("SansSerif", Font.PLAIN, 12));
-                int lineY = y + diameter + 23;
-                int legendWidth = 0;
-                for (String label : labels) legendWidth += g.getFontMetrics().stringWidth(label) + 45;
-                int legendX = Math.max(4, (getWidth() - legendWidth) / 2);
+                int hole = (int) (diameter * 0.72);
+                g.setColor(Color.WHITE);
+                g.fillOval(x + (diameter - hole) / 2,
+                        y + (diameter - hole) / 2, hole, hole);
+                String rate = String.format("%.1f%%", (values[0] + values[1]) * 100.0 / total);
+                g.setColor(BLUE);
+                g.setFont(BODY.deriveFont(Font.BOLD, Math.min(30f, diameter / 8f)));
+                drawCentered(g, rate, getWidth() / 2, y + diameter / 2);
+                g.setColor(MUTED);
+                g.setFont(BODY.deriveFont(12f));
+                drawCentered(g, "Attendance", getWidth() / 2, y + diameter / 2 + 20);
+                g.setFont(BODY.deriveFont(12f));
+                int lineY = y + diameter + 28;
+                int slot = getWidth() / 3;
                 for (int i = 0; i < 3; i++) {
+                    String label = labels[i] + " (" + values[i] + ")";
+                    int legendX = i * slot + Math.max(3,
+                            (slot - 17 - g.getFontMetrics().stringWidth(label)) / 2);
                     g.setColor(colors[i]);
-                    g.fillRoundRect(legendX, lineY - 10, 12, 12, 3, 3);
+                    g.fillRoundRect(legendX, lineY - 10, 11, 11, 3, 3);
                     g.setColor(TEXT);
-                    g.drawString(labels[i], legendX + 17, lineY);
-                    legendX += g.getFontMetrics().stringWidth(labels[i]) + 45;
+                    g.drawString(label, legendX + 15, lineY);
                 }
             } finally {
                 g.dispose();
             }
         }
+    }
+
+    private static void drawCentered(Graphics2D g, String text, int centerX, int baseline) {
+        g.drawString(text, centerX - g.getFontMetrics().stringWidth(text) / 2, baseline);
     }
 
     private static void emptyMessage(Graphics2D g, int width, int height, String message) {
