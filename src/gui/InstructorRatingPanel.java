@@ -587,8 +587,9 @@ public class InstructorRatingPanel extends JPanel {
         }
 
         // The booking must belong to the logged-in student.
+        // are eligible for instructor ratings.
         if (!booking.getStudentId().equals(student.getId())
-                || !booking.isBooked()) {
+                || !booking.canAttend()) {
             return false;
         }
 

@@ -57,6 +57,9 @@ public class StudentPaymentReceiptDialog extends JDialog {
         JButton printButton = new JButton("Print Receipt");
         JButton closeButton = new JButton("Close");
 
+        // Allow the dialog to close even when receipt access is denied. 
+        closeButton.addActionListener(e -> dispose());
+
         JPanel buttonPanel = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT, 10, 10));
 
@@ -137,8 +140,6 @@ public class StudentPaymentReceiptDialog extends JDialog {
         receiptArea.setCaretPosition(0);
 
         printButton.addActionListener(e -> printReceipt());
-
-        closeButton.addActionListener(e -> dispose());
     }
 
     private void printReceipt() {

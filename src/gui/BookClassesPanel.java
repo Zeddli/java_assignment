@@ -255,7 +255,27 @@ public class BookClassesPanel extends JPanel {
 
         add(tablesPanel, BorderLayout.CENTER);
 
-        searchButton.addActionListener(e -> refreshTables());
+        searchButton.addActionListener(e -> {
+            String date = dateField.getText().trim();
+
+            // Validate the optional date filter before searching.
+            if (!date.isEmpty()) {
+                try {
+                    LocalDate.parse(date);
+                } catch (java.time.format.DateTimeParseException ex) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Please enter a valid date in yyyy-MM-dd format.",
+                            "Invalid Date",
+                            JOptionPane.WARNING_MESSAGE
+                    );
+                    dateField.requestFocusInWindow();
+                    return;
+                }
+            }
+
+            refreshTables();
+        });        
 
         showAllButton.addActionListener(e -> {
             searchField.setText("");
@@ -368,7 +388,19 @@ public class BookClassesPanel extends JPanel {
 
         for (ClassSession session : classRepository.findAll()) {
 
-            if (session.isCancelled()) continue;
+            // Exclude cancelled classes and sessions that have already started.
+            if (session.isCancelled()) {
+                continue;
+            }
+
+            try {
+                if (session.hasStarted()) {
+                    continue;
+                }
+            } catch (RuntimeException ex) {
+                // Skip sessions containing invalid scheduling information.
+                continue;
+            }
 
             boolean matchesSearch =
                     session.getId().toLowerCase().contains(query)
@@ -457,7 +489,7 @@ public class BookClassesPanel extends JPanel {
             return;
         }
 
-        if (!"OPEN".equalsIgnoreCase(session.getStatus())) {
+        if (!allowsBookingStatus(session)) {
             JOptionPane.showMessageDialog(this,
                     "This class is not available for booking.");
             return;
@@ -542,7 +574,7 @@ public class BookClassesPanel extends JPanel {
 
             ClassSession classAtSave = classRepository.findById(classId);
             if (classAtSave == null
-                    || !"OPEN".equalsIgnoreCase(classAtSave.getStatus())
+                    || !allowsBookingStatus(classAtSave)
                     || countReservedSeats(classId) >= classAtSave.getCapacity()) {
                 JOptionPane.showMessageDialog(this,
                         "This class is no longer available for booking.");
@@ -746,7 +778,7 @@ public class BookClassesPanel extends JPanel {
                 continue;
             }
 
-            if (!"OPEN".equalsIgnoreCase(session.getStatus())) {
+            if (!allowsBookingStatus(session)) {
                 continue;
             }
 
@@ -828,7 +860,7 @@ public class BookClassesPanel extends JPanel {
                 replacement.getId());
 
         if (latestClass == null
-                || !"OPEN".equalsIgnoreCase(latestClass.getStatus())) {
+                || !allowsBookingStatus(latestClass)) {
             JOptionPane.showMessageDialog(this,
                     "The selected replacement class is no longer available.");
             refreshTables();
@@ -913,7 +945,7 @@ public class BookClassesPanel extends JPanel {
                 classRepository.findById(latestClass.getId());
 
         if (confirmedClass == null
-                || !"OPEN".equalsIgnoreCase(confirmedClass.getStatus())
+                || !allowsBookingStatus(confirmedClass)
                 || confirmedClass.hasStarted()
                 || countReservedSeats(confirmedClass.getId())
                 >= confirmedClass.getCapacity()
@@ -961,6 +993,16 @@ public class BookClassesPanel extends JPanel {
                     JOptionPane.ERROR_MESSAGE
             );
         }
+    }
+
+    /**
+     * OPEN and FULL represent active classes.
+     * Actual seat availability is checked separately using active bookings.
+     */
+    private boolean allowsBookingStatus(ClassSession session) {
+        return session != null
+                && ("OPEN".equalsIgnoreCase(session.getStatus())
+                || "FULL".equalsIgnoreCase(session.getStatus()));
     }
 
     private int countReservedSeats(String classId) {
