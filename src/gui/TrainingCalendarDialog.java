@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/** Displays the Student's active training bookings by date. */
 public class TrainingCalendarDialog extends JDialog {
 
     private final User student;
@@ -155,6 +156,7 @@ public class TrainingCalendarDialog extends JDialog {
                 continue;
             }
 
+            // Cancelled bookings are retained in history, not in the calendar.
             if (!booking.isBooked()) {
                 continue;
             }

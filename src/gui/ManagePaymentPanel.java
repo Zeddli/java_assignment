@@ -17,6 +17,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Manages Student payments, payment history, summaries and receipt access. */
 public class ManagePaymentPanel extends JPanel {
 
     private static final Color TEXT = StudentTheme.TEXT;
@@ -357,7 +358,7 @@ public class ManagePaymentPanel extends JPanel {
         unpaidBookingsValue.setText(Integer.toString(unpaidBookings));
         totalBookingsValue.setText(Integer.toString(totalBookings));
         paymentCompletionValue.setText(String.format("%.0f%%", paymentCompletion));
-        // Visualise the existing completion calculation; do not change its meaning.
+        // The progress bar shows the percentage of active bookings that are paid.
         completionBar.setValue((int) Math.round(paymentCompletion));
         outstandingValue.setForeground(outstanding > 0 ? new Color(0x8A5100) : StudentTheme.NAVY);
     }

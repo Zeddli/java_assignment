@@ -14,14 +14,13 @@ import java.awt.geom.Arc2D;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/** Summarises the Student's recorded attendance, upcoming classes and training hours. */
 public class TrainingProgressPanel extends JPanel {
 
     private static final Color TEXT = StudentTheme.TEXT;
@@ -224,6 +223,7 @@ public class TrainingProgressPanel extends JPanel {
         int late = 0;
         int absent = 0;
         long minutesAttended = 0;
+        // Count each booking at most once, using its linked attendance record.
         Set<String> countedBookings = new HashSet<>();
 
         for (AttendanceRecord record : attendanceRepository.findAll()) {
@@ -369,7 +369,7 @@ public class TrainingProgressPanel extends JPanel {
                 int x = (getWidth() - diameter) / 2;
                 int y = Math.max(8, (getHeight() - 66 - diameter) / 2);
                 double start = 90;
-                // Use the same three attendance counts as the original pie chart.
+                // Keep PRESENT, LATE and ABSENT separate in the attendance chart.
                 for (int i = 0; i < values.length; i++) {
                     if (values[i] == 0) continue;
                     double angle = values[i] * 360.0 / total;

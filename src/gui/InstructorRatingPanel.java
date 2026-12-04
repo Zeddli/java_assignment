@@ -23,6 +23,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Allows Students to rate attended, completed classes and review their feedback. */
 public class InstructorRatingPanel extends JPanel {
 
     private static final Color TEXT = StudentTheme.TEXT;
@@ -644,8 +645,7 @@ public class InstructorRatingPanel extends JPanel {
             return false;
         }
 
-        // The booking must belong to the logged-in student.
-        // are eligible for instructor ratings.
+        // Only the logged-in Student's active, paid bookings are eligible.
         if (!booking.getStudentId().equals(student.getId())
                 || !booking.canAttend()) {
             return false;

@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
+/** Lists available training sessions and manages the logged-in Student's bookings. */
 public class BookClassesPanel extends JPanel {
 
     private static final Color TEXT = StudentTheme.TEXT;
@@ -268,7 +269,7 @@ public class BookClassesPanel extends JPanel {
             }
 
             refreshTables();
-        });        
+        });
 
         showAllButton.addActionListener(e -> {
             searchField.setText("");
@@ -680,7 +681,7 @@ public class BookClassesPanel extends JPanel {
             return;
         }
 
-        // Paid bookings are handled by the administrator to avoid unsupported refunds.
+        // Block Student cancellation of paid bookings because refunds are not supported.
         if (!"UNPAID".equals(booking.getPaymentStatus())) {
             JOptionPane.showMessageDialog(this,
                     "Paid bookings cannot be cancelled here.\n"
