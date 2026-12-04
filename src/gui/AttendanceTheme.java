@@ -18,10 +18,10 @@ public final class AttendanceTheme {
     private AttendanceTheme() { }
 
     // ---------- colours ----------
-    public static final Color ACCENT = new Color(0xA62D4A);        // crimson
-    public static final Color ACCENT_HOVER = new Color(0xBF3A5B);
-    public static final Color ACCENT_TINT = new Color(0xF8E6EB);
-    public static final Color BORDER = new Color(0xDDD3D6);
+    public static final Color ACCENT = new Color(0x12385E);        // navy
+    public static final Color ACCENT_HOVER = new Color(0x1F5288);
+    public static final Color ACCENT_TINT = new Color(0xE6EDF5);
+    public static final Color BORDER = new Color(0xD5DCE5);
     public static final Color TEXT = new Color(0x24292F);
     public static final Color TEXT_MUTED = new Color(0x667085);
     public static final Color ERROR = new Color(0xB00020);
@@ -102,7 +102,7 @@ public final class AttendanceTheme {
         table.setRowHeight(26);
         table.setSelectionBackground(ACCENT_TINT);
         table.setSelectionForeground(TEXT);
-        table.setGridColor(new Color(0xF0EAEC));
+        table.setGridColor(new Color(0xEDF1F6));
         table.setShowVerticalLines(false);
         table.setIntercellSpacing(new Dimension(0, 1));
         table.setFillsViewportHeight(true);
@@ -205,7 +205,7 @@ public final class AttendanceTheme {
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 int pad = 6, h = Math.min(16, getHeight() - 8), y = (getHeight() - h) / 2;
                 int w = getWidth() - 2 * pad;
-                g2.setColor(new Color(0xEEEAEB));
+                g2.setColor(new Color(0xECEFF4));
                 g2.fillRoundRect(pad, y, w, h, h, h);
                 g2.setColor(rateColor(rate));
                 g2.fillRoundRect(pad, y, Math.max(h, (int) (w * Math.min(100, rate) / 100)), h, h, h);

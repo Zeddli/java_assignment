@@ -46,7 +46,7 @@ public class AttendanceButton extends JButton {
         boolean on = isEnabled();
         boolean active = on && (hover || getModel().isPressed());
         if (style == Style.PRIMARY) {
-            g2.setColor(!on ? new Color(0xD7B5BF) : active ? AttendanceTheme.ACCENT_HOVER : AttendanceTheme.ACCENT);
+            g2.setColor(!on ? new Color(0xB7C3D3) : active ? AttendanceTheme.ACCENT_HOVER : AttendanceTheme.ACCENT);
             g2.fillRoundRect(0, 0, w, h, arc, arc);
             setForeground(Color.WHITE);
         } else {

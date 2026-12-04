@@ -61,7 +61,7 @@ public class AttendanceBarChart extends JPanel {
         // grid lines + y labels
         for (int v = 0; v <= top0; v += step) {
             int y = top + plotH - (int) ((long) plotH * v / top0);
-            g2.setColor(new Color(0xEFE9EB));
+            g2.setColor(new Color(0xECEFF4));
             g2.drawLine(left, y, left + plotW, y);
             g2.setColor(AttendanceTheme.TEXT_MUTED);
             String t = String.valueOf(v);
