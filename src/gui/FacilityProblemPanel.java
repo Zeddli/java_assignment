@@ -1,5 +1,6 @@
 package gui;
 
+import java.awt.Component;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -22,6 +23,8 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.ScrollPaneConstants;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableCellRenderer;
 
 import model.FacilityProblem;
 import model.ProblemStatus;
@@ -35,6 +38,7 @@ public class FacilityProblemPanel extends JPanel {
     private static final Color ERROR_COLOR = new Color(185,0,0);
     private static final Color SUCCESS_COLOR = new Color(0,110,0);
     private static final Color READONLY_BG = new Color(240,245,250);
+    private static final Color PROGRESS_AMBER = new Color(189,110,0);
 
     private static final String[] FILTER_STATUSES = {"All","OPEN","IN_PROGRESS","RESOLVED"};
     private static final String [] FORM_STATUS = {"OPEN","IN_PROGRESS","RESOLVED"};
@@ -79,6 +83,7 @@ public class FacilityProblemPanel extends JPanel {
         formTitle.setForeground(NAVY);
         formTitle.setFont(formTitle.getFont().deriveFont(Font.BOLD, 15f));
         reportedAtLabel.setForeground(Color.DARK_GRAY);
+        table.getColumnModel().getColumn(4).setCellRenderer(new StatusCellRenderer());
 
         //Search toolbar
         JPanel toolbarButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
@@ -235,9 +240,21 @@ public class FacilityProblemPanel extends JPanel {
                     filtered.add(p);
                 }
             }
+            int openCount = 0;
+            int inProgressCount = 0;
+            int resolvedCount = 0;
+
             for (FacilityProblem p : filtered){
                 String reporterName = userRepo.nameOf(p.getInstructorId());
                 table.addRow(p.getId(),p.getCategory(),p.getRoom(),reporterName,p.getStatus());
+
+                if("OPEN".equalsIgnoreCase(p.getStatus())){
+                    openCount++;
+                } else if("IN_PROGRESS".equalsIgnoreCase(p.getStatus())){
+                    inProgressCount++;
+                } else if("RESOLVED".equalsIgnoreCase(p.getStatus())){
+                    resolvedCount++;
+                }
             }
             int count = filtered.size();
             countLabel.setForeground(Color.DARK_GRAY);
@@ -391,6 +408,28 @@ public class FacilityProblemPanel extends JPanel {
         String safe = message == null ? "" : message.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");
         feedbackLabel.setForeground(color);
         feedbackLabel.setText("<html><div style='width: 225px;'>" + safe + "</div></html>");
+    }
+    private static class StatusCellRenderer extends DefaultTableCellRenderer {
+        @Override 
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean selected, boolean focused, int row, int column){
+            super.getTableCellRendererComponent(table, value, selected, focused, row, column);
+
+            String status = value == null ? "" : String.valueOf(value);
+            setFont(table.getFont().deriveFont(Font.BOLD));
+
+            if(selected){
+                setForeground(table.getSelectionForeground());
+            }else if ("OPEN".equalsIgnoreCase(status)){
+                setForeground(ERROR_COLOR);
+            } else if ("IN_PROGRESS".equalsIgnoreCase(status)){
+                setForeground(PROGRESS_AMBER);
+            } else if ("RESOLVED".equalsIgnoreCase(status)){
+                setForeground(SUCCESS_COLOR);
+            } else {
+                setForeground(table.getForeground());
+            }
+            return this;
+        }
     }
 
 }

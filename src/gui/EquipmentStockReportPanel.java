@@ -1,5 +1,11 @@
 package gui;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.ArrayList;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -14,6 +20,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
+
 import javax.swing.border.TitledBorder;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -26,6 +33,9 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import model.Equipment;
 import model.EquipmentCondition;
@@ -37,6 +47,7 @@ public class EquipmentStockReportPanel extends JPanel {
     private static final Color ERROR_RED = new Color(185, 0, 0);
 
     private final EquipmentService service = new EquipmentService();
+    private List<Equipment> currentItems = new ArrayList<>();
     
     private final HintTextField idFilter = new HintTextField("eg. EQP001", 10);
     private final HintTextField nameFilter = new HintTextField("eg. Laptop", 16);
@@ -73,10 +84,13 @@ public class EquipmentStockReportPanel extends JPanel {
         searchButton.setForeground(Color.WHITE);
 
         JButton resetButton = new JButton("Reset");
+        JButton exportButton = new JButton("Export to CSV");
+       
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         buttons.add(searchButton);
         buttons.add(resetButton);
+        buttons.add(exportButton);
         buttons.setOpaque(false);
 
         JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
@@ -90,7 +104,7 @@ public class EquipmentStockReportPanel extends JPanel {
         JPanel cards = new JPanel(new GridLayout(1, 3, 8, 0));
         cards.add(summaryCard("Equipment items in view", typesInView));
         cards.add(summaryCard("Total units", totalUnits));
-        cards.add(summaryCard("Items at or below minimum", atOrBelowMinimum));
+        cards.add(summaryCard("Items below minimum", atOrBelowMinimum));
         cards.setOpaque(false);
 
         JPanel header = new JPanel();
@@ -122,13 +136,13 @@ public class EquipmentStockReportPanel extends JPanel {
         searchButton.addActionListener(e -> refresh());
         idFilter.addActionListener(e -> refresh());
         nameFilter.addActionListener(e -> refresh());
-
         resetButton.addActionListener(e -> {
             idFilter.setText("");
             nameFilter.setText("");
             stockLevelFilter.setSelectedIndex(0);
             refresh();
         });
+        exportButton.addActionListener(e -> exportCsv());
 
         addComponentListener(new ComponentAdapter(){
             @Override 
@@ -142,6 +156,7 @@ public class EquipmentStockReportPanel extends JPanel {
         List<Equipment> items;
         try {
             items = service.filterForStockReport(idFilter.getText(), nameFilter.getText(), (String) stockLevelFilter.getSelectedItem());
+            currentItems = items;
         }catch(DataException e){
             errorLabel.setText("Could not refresh the stock report: " + e.getMessage());
             return;
@@ -282,5 +297,63 @@ public class EquipmentStockReportPanel extends JPanel {
                 g.dispose();
             }
         }
+    }
+        private void exportCsv() {
+        if (currentItems.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No stock records in view to export.", "Export CSV", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Export Stock Report as CSV");
+        chooser.setSelectedFile(new File("equipment_stock_report.csv"));
+        chooser.setFileFilter(new FileNameExtensionFilter("CSV files (*.csv)", "csv"));
+
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File file = chooser.getSelectedFile();
+        if (!file.getName().toLowerCase().endsWith(".csv")) {
+            file = new File(file.getParentFile(), file.getName() + ".csv");
+        }
+
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+            writer.write("Equipment ID,Name,Category,In Stock,Minimum,Stock Level,Condition");
+            writer.newLine();
+            for (Equipment item : currentItems) {
+                writer.write(
+                        csvEscape(item.getId()) + ","
+                        + csvEscape(item.getEquipmentName()) + ","
+                        + csvEscape(item.getCategory()) + ","
+                        + item.getQuantity() + ","
+                        + item.getMinimumStock() + ","
+                        + csvEscape(item.getStockLevelLabel()) + ","
+                        + csvEscape(item.getEquipmentCondition().getDisplayName()));
+                writer.newLine();
+            }
+
+            EquipmentService.StockSummary summary = service.summarize(currentItems);
+            writer.newLine();
+            writer.write("Equipment items in view," + summary.getTypesInView());
+            writer.newLine();
+            writer.write("Total units," + summary.getTotalUnits());
+            writer.newLine();
+            writer.write("Items at or below minimum," + summary.getLowStockItems());
+            writer.newLine();
+
+            JOptionPane.showMessageDialog(this, "Exported report to:\n" + file.getAbsolutePath(), "Export Successful", JOptionPane.INFORMATION_MESSAGE);
+        } catch (IOException e) {
+            errorLabel.setForeground(ERROR_RED);
+            errorLabel.setText("Could not export CSV: " + e.getMessage());
+        }
+    }
+
+    private static String csvEscape(String value) {
+        String text = value == null ? "" : value;
+        if (text.contains(",") || text.contains("\"") || text.contains("\n")) {
+            return "\"" + text.replace("\"", "\"\"") + "\"";
+        }
+        return text;
     }
 }

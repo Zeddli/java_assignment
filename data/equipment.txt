@@ -1,7 +1,6 @@
-EQP001|Tatami mat 1m×1m|Mats|535|40|Fair|2026-12-03
+EQP001|Tatami mat 1m×1m|Mats|535|40|Fair|2026-12-05
 EQP002|Heavy punching bag|Punching bags|6|4|Fair|2026-11-01
-EQP003|Sparring gloves 12oz|Gloves|8|10|Good|2026-11-01
+EQP003|Sparring gloves 12oz|Gloves|12|10|Good|2026-12-05
 EQP004|Shield|Protective gear|20|10|Damaged|2026-12-04
-EQP006|Shield|Pads and targets|80|100|Fair|2026-12-04
 EQP007|rough mats 2mx2m|Mats|20|10|Good|2026-12-04
 EQP008|mats|Mats|1|30|Good|2026-12-04

@@ -110,8 +110,9 @@ public final class Equipment implements Storable{
         this.updatedAt = LocalDate.now();
 
     }
+    // will show in the stockpanel OK when the quantity is the same as the minimum stock.
     public boolean isLowStock(){
-        return this.quantity <= this.minimumStock;
+        return this.quantity < this.minimumStock;
     }
     public String getStockLevelLabel(){
         if (isLowStock()) {
