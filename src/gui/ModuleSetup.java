@@ -91,7 +91,12 @@ public final class ModuleSetup {
         // if (Role.INSTRUCTOR.equals(user.getRole())) {
         //     dashboard.registerModule("View Schedule", new InstructorSchedulePanel());
         // }
-        // if (Role.FACILITIES.equals(user.getRole())) {
+        //Facilities Officer Modules
+        if (Role.FACILITIES.equals(user.getRole())) {
+            dashboard.registerModule("Equipment Inventory", new EquipmentInventoryPanel());
+            dashboard.registerModule("Facility Problems", new FacilityProblemPanel());
+            dashboard.registerModule("Equipment Stock Report", new EquipmentStockReportPanel());
+        }
         //     dashboard.registerModule("Facility Slots", new FacilitiesPanel());
         // }
     }
