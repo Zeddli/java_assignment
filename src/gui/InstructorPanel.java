@@ -23,19 +23,24 @@ public abstract class InstructorPanel extends JPanel {
         for (int i = 0; i < columns.length; i++) table.getColumnModel().getColumn(i).setPreferredWidth(115);
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
-        JLabel heading = new JLabel(title); heading.setFont(heading.getFont().deriveFont(Font.BOLD, 20f));
-        heading.setForeground(BlueTheme.NAVY);
-        JPanel top = new JPanel(new BorderLayout(0, 8)); top.add(heading, BorderLayout.NORTH);
-        JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        filters.add(new JLabel("Search:")); filters.add(search);
-        JButton find = new JButton("Search"), refresh = new JButton("Show all");
+        setBackground(Color.WHITE);
+        InstructorTheme.styleTable(table);
+        InstructorTheme.styleField(search);
+        JLabel heading = InstructorTheme.heading(title);
+        JPanel top = new JPanel(new BorderLayout(0, 8)); top.setOpaque(false); top.add(heading, BorderLayout.NORTH);
+        JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT)); filters.setOpaque(false);
+        filters.add(InstructorTheme.fieldLabel("Search:")); filters.add(search);
+        JButton find = InstructorTheme.primaryButton("Search"), refresh = InstructorTheme.secondaryButton("Show all");
         filters.add(find); filters.add(refresh); top.add(filters, BorderLayout.CENTER);
         find.addActionListener(e -> reload()); search.addActionListener(e -> reload());
         refresh.addActionListener(e -> { search.setText(""); reload(); });
         JScrollPane scroll = new JScrollPane(table);
         scroll.setColumnHeaderView(table.getTableHeader());
+        scroll.setBorder(BorderFactory.createLineBorder(InstructorTheme.BORDER));
+        scroll.getViewport().setBackground(Color.WHITE);
         add(top, BorderLayout.NORTH); add(scroll, BorderLayout.CENTER);
-        JPanel bottom = new JPanel(new BorderLayout()); bottom.add(actions, BorderLayout.NORTH);
+        JPanel bottom = new JPanel(new BorderLayout()); bottom.setOpaque(false);
+        actions.setOpaque(false); bottom.add(actions, BorderLayout.NORTH);
         message.setPreferredSize(new Dimension(100, 38));
         bottom.add(message, BorderLayout.SOUTH); add(bottom, BorderLayout.SOUTH);
         addComponentListener(new ComponentAdapter() {
@@ -60,11 +65,11 @@ public abstract class InstructorPanel extends JPanel {
     protected final void runAction(Action action) {
         try { action.execute(); }
         catch (ValidationException | DataException ex) {
-            message.setForeground(new Color(185, 0, 0)); message.setText(html(ex.getMessage()));
+            message.setForeground(InstructorTheme.ERROR); message.setText(html(ex.getMessage()));
         }
     }
     protected final void button(String title, boolean selectionRequired, Action action) {
-        JButton button = new JButton(title); actions.add(button);
+        JButton button = InstructorTheme.primaryButton(title); actions.add(button);
         if (selectionRequired) {
             button.setEnabled(false);
             table.getSelectionModel().addListSelectionListener(e -> button.setEnabled(table.getSelectedRow() >= 0));
@@ -74,10 +79,13 @@ public abstract class InstructorPanel extends JPanel {
     private static String html(String text) {
         return "<html>" + text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") + "</html>";
     }
-    protected final void info(String text) { message.setForeground(new Color(0, 110, 65)); message.setText(html(text)); }
+    protected final void info(String text) { message.setForeground(InstructorTheme.SUCCESS); message.setText(html(text)); }
     protected final boolean confirm(String text) {
         return JOptionPane.showConfirmDialog(this, text, "Confirm", JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE) == JOptionPane.YES_OPTION;
     }
-    protected final void field(JPanel form, String label, JComponent input) { form.add(new JLabel(label)); form.add(input); }
+    protected final void field(JPanel form, String label, JComponent input) {
+        if (input instanceof JTextField) InstructorTheme.styleField((JTextField) input);
+        form.add(InstructorTheme.fieldLabel(label)); form.add(input);
+    }
 }

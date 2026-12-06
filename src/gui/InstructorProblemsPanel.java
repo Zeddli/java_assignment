@@ -43,8 +43,10 @@ public class InstructorProblemsPanel extends InstructorPanel {
         JPanel fields = new JPanel(new GridLayout(0, 2, 8, 8));
         field(fields, "Room / location", location); field(fields, "Category", category);
         form.add(fields, BorderLayout.NORTH);
-        JPanel detail = new JPanel(new BorderLayout()); detail.add(new JLabel("Description (one paragraph, max 1000 characters)"), BorderLayout.NORTH);
-        detail.add(new JScrollPane(description), BorderLayout.CENTER); form.add(detail, BorderLayout.CENTER);
+        JPanel detail = new JPanel(new BorderLayout()); detail.add(InstructorTheme.fieldLabel("Description (one paragraph, max 1000 characters)"), BorderLayout.NORTH);
+        description.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
+        JScrollPane descScroll = new JScrollPane(description); descScroll.setBorder(BorderFactory.createLineBorder(InstructorTheme.NAVY));
+        detail.add(descScroll, BorderLayout.CENTER); form.add(detail, BorderLayout.CENTER);
         while (JOptionPane.showConfirmDialog(this, form, id == null ? "Report facility problem" : "Update " + id,
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
             try {
