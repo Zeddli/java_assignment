@@ -1,18 +1,17 @@
 package gui;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagLayout;
+import java.awt.GridBagConstraints;
+import java.awt.Insets;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Optional;
 
 import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -80,97 +79,68 @@ public class LoginFrame extends JFrame {
         background.setBackground(
                 new Color(242, 243, 245));
 
-        // login UI here
-        JPanel card = new JPanel();
-
+        // A single GridBagLayout keeps the logo centred and all inputs full width.
+        JPanel card = new JPanel(new GridBagLayout());
         card.setBackground(Color.WHITE);
+        card.setPreferredSize(new Dimension(380, 440));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(210, 214, 220)),
+                BorderFactory.createEmptyBorder(26, 32, 26, 32)));
 
-        card.setLayout(
-                new BoxLayout(card, BoxLayout.Y_AXIS));
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        c.weightx = 1.0;
 
-        card.setPreferredSize(
-                new Dimension(320, 420));
-
-        card.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(
-                                new Color(190, 190, 190)),
-                        BorderFactory.createEmptyBorder(
-                                22, 24, 22, 24)));
-
-        // Display the existing SDA logo above the sign-in fields.
         JLabel logo = AcademyLogo.createLabel(96, 96);
-        logo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        c.gridy = 0;
+        c.fill = GridBagConstraints.NONE;
+        c.anchor = GridBagConstraints.CENTER;
+        c.insets = new Insets(0, 0, 14, 0);
+        card.add(logo, c);
 
-        card.add(logo);
-        card.add(Box.createVerticalStrut(16));
+        JLabel heading = new JLabel("Sign in", SwingConstants.CENTER);
+        heading.setFont(new Font("SansSerif", Font.BOLD, 22));
+        c.gridy = 1;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.insets = new Insets(0, 0, 20, 0);
+        card.add(heading, c);
 
-        // sign in here
-        JLabel heading = new JLabel("Sign in");
-
-        heading.setFont(
-                new Font("SansSerif", Font.BOLD, 21));
-
-        heading.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        card.add(heading);
-        card.add(Box.createVerticalStrut(15));
-
-        // Username input
-        card.add(fieldLabel("Username"));
-        card.add(Box.createVerticalStrut(4));
+        // Every field uses the same grid column and stretches across the card.
+        c.anchor = GridBagConstraints.WEST;
+        c.gridy = 2;
+        c.insets = new Insets(0, 0, 5, 0);
+        card.add(fieldLabel("Username"), c);
 
         styleInput(usernameField);
-
         usernameField.setToolTipText("Example: stu001");
+        c.gridy = 3;
+        c.insets = new Insets(0, 0, 16, 0);
+        card.add(usernameField, c);
 
-        card.add(usernameField);
-        card.add(Box.createVerticalStrut(12));
-
-        // Password input
-        card.add(fieldLabel("Password"));
-        card.add(Box.createVerticalStrut(4));
+        c.gridy = 4;
+        c.insets = new Insets(0, 0, 5, 0);
+        card.add(fieldLabel("Password"), c);
 
         styleInput(passwordField);
+        c.gridy = 5;
+        c.insets = new Insets(0, 0, 8, 0);
+        card.add(passwordField, c);
 
-        card.add(passwordField);
-        card.add(Box.createVerticalStrut(9));
+        errorLabel.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        errorLabel.setForeground(new Color(185, 0, 0));
+        c.gridy = 6;
+        c.insets = new Insets(0, 0, 14, 0);
+        card.add(errorLabel, c);
 
-        // error handling for invalid credentials or other issues.
-        errorLabel.setFont(
-                new Font("SansSerif", Font.PLAIN, 11));
-
-        errorLabel.setForeground(
-                new Color(185, 0, 0));
-
-        errorLabel.setAlignmentX(
-                Component.LEFT_ALIGNMENT);
-
-        card.add(errorLabel);
-        card.add(Box.createVerticalStrut(11));
-
-        // Login button.
         JButton loginButton = new JButton("Login");
-
-        loginButton.setBackground(
-                new Color(30, 30, 30));
-
+        loginButton.setBackground(new Color(30, 30, 30));
         loginButton.setForeground(Color.WHITE);
         loginButton.setFocusPainted(false);
-
-        loginButton.setMaximumSize(
-                new Dimension(Integer.MAX_VALUE, 36));
-
-        loginButton.setAlignmentX(
-                Component.LEFT_ALIGNMENT);
-
-        loginButton.addActionListener(
-                event -> login());
-
-        card.add(loginButton);
-        card.add(Box.createVerticalStrut(12));
-
-        
+        loginButton.setPreferredSize(new Dimension(280, 42));
+        loginButton.addActionListener(event -> login());
+        c.gridy = 7;
+        c.insets = new Insets(0, 0, 0, 0);
+        card.add(loginButton, c);
 
         background.add(card);
 
@@ -190,8 +160,6 @@ public class LoginFrame extends JFrame {
         label.setFont(
                 new Font("SansSerif", Font.PLAIN, 12));
 
-        label.setAlignmentX(Component.LEFT_ALIGNMENT);
-
         return label;
     }
 
@@ -200,10 +168,7 @@ public class LoginFrame extends JFrame {
      */
     private static void styleInput(JTextField field) {
 
-        field.setMaximumSize(
-                new Dimension(Integer.MAX_VALUE, 34));
-
-        field.setAlignmentX(Component.LEFT_ALIGNMENT);
+        field.setPreferredSize(new Dimension(280, 38));
     }
 
     /**
