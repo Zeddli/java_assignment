@@ -15,6 +15,7 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
+import model.Role;
 import model.User;
 
 /**
@@ -77,7 +78,18 @@ public class DashboardFrame extends JFrame {
         appName.setFont(
                 new Font("SansSerif", Font.BOLD, 14));
 
-        topBar.add(appName, BorderLayout.WEST);
+        // Show the academy logo on all Manager pages via the shared header.
+        if (user.getRole() == Role.MANAGER) {
+            JPanel branding = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+            branding.setOpaque(false);
+            JLabel logo = AcademyLogo.createLabel(40, 40);
+            logo.setForeground(Color.WHITE);
+            branding.add(logo);
+            branding.add(appName);
+            topBar.add(branding, BorderLayout.WEST);
+        } else {
+            topBar.add(appName, BorderLayout.WEST);
+        }
 
         // User information and logout.
         JPanel userDetails = new JPanel(
