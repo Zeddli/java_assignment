@@ -98,15 +98,9 @@ public class LoginFrame extends JFrame {
                         BorderFactory.createEmptyBorder(
                                 22, 24, 22, 24)));
 
-        // put logo image here
-        JLabel logo = new JLabel("put logo image here", SwingConstants.CENTER);
-
-        logo.setBorder(
-                BorderFactory.createDashedBorder(Color.GRAY));
-
-        logo.setPreferredSize(new Dimension(52, 52));
-        logo.setMaximumSize(new Dimension(52, 52));
-        logo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        // Display the existing SDA logo above the sign-in fields.
+        JLabel logo = AcademyLogo.createLabel(96, 96);
+        logo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         card.add(logo);
         card.add(Box.createVerticalStrut(16));
