@@ -73,6 +73,7 @@ public class EquipmentInventoryPanel extends JPanel{
     private final JButton updateButton = new JButton("Update");
     private final JButton deleteButton = new JButton("Delete");
     private final JButton clearButton = new JButton("Clear");
+    private final JButton restockButton = new JButton("Restock");
 
     private final JPanel formContent = new JPanel();
     private final JPanel detailsForm = new JPanel(new BorderLayout());
@@ -146,6 +147,7 @@ public class EquipmentInventoryPanel extends JPanel{
         updateButton.addActionListener(e -> updateEquipment());
         deleteButton.addActionListener(e -> deleteEquipment());
         clearButton.addActionListener(e -> clearForm());
+        restockButton.addActionListener(e -> restockEquipment());
 
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
@@ -179,8 +181,9 @@ public class EquipmentInventoryPanel extends JPanel{
         mainButtons.add(deleteButton);
         mainButtons.setOpaque(false);
 
-        JPanel clearRow = new JPanel(new GridLayout(1,1));
+        JPanel clearRow = new JPanel(new GridLayout(1,2,6,0));
         clearRow.add(clearButton);
+        clearRow.add(restockButton);
         clearRow.setOpaque(false);
 
         addToForm(detailsTitle);
@@ -372,6 +375,38 @@ public class EquipmentInventoryPanel extends JPanel{
             showError("Data error: " + e.getMessage());
         }
     }
+    
+    private void restockEquipment() {
+        if (selectedEquipmentId == null) {
+            return;
+        }
+        try {
+            Equipment item = service.findById(selectedEquipmentId);
+            if (item == null) {
+                clearForm();
+                showError("Equipment " + selectedEquipmentId + " no longer exists.");
+                return;
+            }
+            Integer added = RestockDialog.showDialog(this, item);
+            if (added == null) {
+                return; // User cancelled the dialog
+            }
+            int newQuantity = item.getQuantity() + added;
+            EquipmentForm form = new EquipmentForm(
+                item.getEquipmentName(),
+                item.getCategory(),
+                String.valueOf(newQuantity),
+                String.valueOf(item.getMinimumStock()),
+                item.getEquipmentCondition().getDisplayName()
+            );
+            Equipment updated = service.update(item.getId(), form);
+            reloadAndSelect(updated.getId(), "Restocked " + updated.getId() + " (+" + added + " units).");
+        } catch (ValidationException e) {
+            showValidationError(e);
+        } catch (DataException e) {
+            showError("Data error: " + e.getMessage());
+        }
+    }
 
     private EquipmentForm readForm() {
         return new EquipmentForm(
@@ -401,10 +436,12 @@ public class EquipmentInventoryPanel extends JPanel{
         addButton.setEnabled(!itemSelected);
         updateButton.setEnabled(itemSelected);
         deleteButton.setEnabled(itemSelected);
+        restockButton.setEnabled(itemSelected);
 
         applyColor(addButton, NAVY);
         applyColor(updateButton, NAVY);
         applyColor(deleteButton, DELETE_RED);
+        applyColor(restockButton, SUCCESS_COLOR);
     }
 
     //Feedback messages
