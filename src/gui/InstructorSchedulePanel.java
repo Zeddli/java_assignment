@@ -17,7 +17,17 @@ public class InstructorSchedulePanel extends InstructorPanel {
                 service.cancelClass(id); reload(); info(id + " cancelled.");
             }
         });
+        button("View roster", true, () -> showRoster(selectedId()));
+        table.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2 && table.getSelectedRow() >= 0) runAction(() -> showRoster(selectedId()));
+            }
+        });
         reload();
+    }
+    /** Additional feature: list of students booked into the selected class. */
+    private void showRoster(String id) throws ValidationException {
+        new ClassRosterDialog(SwingUtilities.getWindowAncestor(this), service, service.findClass(id)).setVisible(true);
     }
     @Override protected void loadRows() {
         for (ClassSession c : service.schedules()) {
