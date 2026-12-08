@@ -15,6 +15,7 @@ public class InstructorService {
     private final BookingRepository bookings = new BookingRepository();
     private final FacilityProblemRepository problems = new FacilityProblemRepository();
     private final InstructorRatingRepository ratings = new InstructorRatingRepository();
+    private final AttendanceRepository attendance = new AttendanceRepository();
     public InstructorService(User user) {
         if (user == null || user.getRole() != Role.INSTRUCTOR) throw new IllegalArgumentException("Instructor required.");
         instructor = user;
@@ -32,6 +33,19 @@ public class InstructorService {
     }
     public List<InstructorRating> ratings() {
         return ratings.findAll().stream().filter(r -> r.getInstructorId().equals(instructor.getId())).collect(Collectors.toList());
+    }
+    /** Additional feature: active bookings of one of this instructor's classes, oldest booking first. */
+    public List<Booking> roster(String classId) throws ValidationException {
+        ownedClass(classId);
+        return bookings.findAll().stream().filter(b -> b.getClassId().equals(classId) && b.isBooked())
+                .sorted(Comparator.comparing(Booking::getBookedAt)).collect(Collectors.toList());
+    }
+    /** Attendance recorded by the Attendance Officer for a booking, or null if not recorded yet. */
+    public AttendanceRecord attendanceOf(String bookingId) {
+        return attendance.findByBooking(bookingId);
+    }
+    public ClassSession findClass(String classId) throws ValidationException {
+        return ownedClass(classId);
     }
     private String text(String value, String label, int max) throws ValidationException {
         String s = value == null ? "" : value.trim();
