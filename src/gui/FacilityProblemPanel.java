@@ -258,7 +258,7 @@ public class FacilityProblemPanel extends JPanel {
             }
             int count = filtered.size();
             countLabel.setForeground(Color.DARK_GRAY);
-            countLabel.setText(count == 0 ? "No records found" : count + (count == 1 ? " records shown" : " records shown"));
+            countLabel.setText(count == 0 ? "No records found" : count + (count == 1 ? " records shown" : " records shown") + " (" + openCount + " OPEN, " + inProgressCount + " IN_PROGRESS, " + resolvedCount + " RESOLVED)");
         } catch (DataException e){
             countLabel.setForeground(ERROR_COLOR);
             countLabel.setText("Could not load facility problems: " + e.getMessage());
