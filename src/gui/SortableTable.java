@@ -1,6 +1,8 @@
 package gui;
 
+import java.awt.Color;
 import java.awt.Component;
+import javax.swing.BorderFactory;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
@@ -83,7 +85,11 @@ public class SortableTable extends JTable {
         public Component getTableCellRendererComponent(JTable t, Object value, boolean sel,
                                                        boolean focus, int row, int col) {
             Object text = value instanceof Double ? String.format("%,.2f", (Double) value) : value;
-            return super.getTableCellRendererComponent(t, text, sel, focus, row, col);
+            Component c = super.getTableCellRendererComponent(t, text, sel, false, row, col);
+            setBackground(sel ? AdminTheme.ACCENT_TINT : row % 2 == 0 ? Color.WHITE : AdminTheme.PAGE_BG);
+            setForeground(AdminTheme.TEXT);
+            setBorder(BorderFactory.createEmptyBorder(0, 9, 0, 9));
+            return c;
         }
     }
 }

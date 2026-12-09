@@ -29,7 +29,7 @@ public class WelcomeHeader extends JPanel {
 
     public WelcomeHeader(String userId, String title, String subtitle) {
         this.userId = userId;
-        setLayout(new BorderLayout(12, 0));
+        setLayout(new BorderLayout());
         setOpaque(false);
 
         lblGreeting.setForeground(AdminTheme.TEXT_MUTED);
@@ -46,21 +46,8 @@ public class WelcomeHeader extends JPanel {
         right.add(lblGreeting);
         right.add(lblDate);
 
-        JPanel titles = new JPanel();
-        titles.setOpaque(false);
-        titles.setLayout(new BoxLayout(titles, BoxLayout.Y_AXIS));
-        JLabel heading = AdminTheme.heading(title);
-        JLabel sub = AdminTheme.muted(subtitle);
-        heading.setAlignmentX(LEFT_ALIGNMENT);
-        sub.setAlignmentX(LEFT_ALIGNMENT);
-        titles.add(heading);
-        titles.add(sub);
-
-        add(titles, BorderLayout.CENTER);
-        add(right, BorderLayout.EAST);
-        setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 2, 0, AdminTheme.ACCENT), // accent line underneath
-                BorderFactory.createEmptyBorder(0, 0, 6, 0)));
+        // same branded header as the Student screens (logo, watermark, navy underline)
+        add(StudentTheme.pageHeader(title, subtitle, right), BorderLayout.CENTER);
         refresh();
     }
 
