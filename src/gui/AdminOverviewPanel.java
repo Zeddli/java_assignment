@@ -30,7 +30,7 @@ public class AdminOverviewPanel extends JPanel {
 
     public AdminOverviewPanel(String adminId, AdminNavigator nav) {
         setLayout(new BorderLayout(0, 10));
-        setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        AdminTheme.stylePage(this);
 
         welcome = new WelcomeHeader(adminId, "Overview",
                 "Your academy at a glance. Click a card or a bar to open the matching records.");
@@ -56,6 +56,7 @@ public class AdminOverviewPanel extends JPanel {
         for (StatTile t : new StatTile[]{tStudents, tInstructors, tFacilities, tAttendance, tInactive, tPayments}) {
             grid.add(t);
         }
+        grid.setOpaque(false);
 
         JPanel chartHeader = new JPanel(new BorderLayout());
         chartHeader.add(AdminTheme.sectionTitle("Payments per month"), BorderLayout.WEST);
@@ -63,13 +64,15 @@ public class AdminOverviewPanel extends JPanel {
                 BorderLayout.EAST);
 
         chart.setOnBarClicked(m -> nav.openPayments(m.firstDay(), m.lastDay()));
-        JPanel chartArea = new JPanel(new BorderLayout(0, 6));
+        JPanel chartArea = AdminTheme.card(new JPanel(new BorderLayout(0, 6)));
         chartArea.add(chartHeader, BorderLayout.NORTH);
         chartArea.add(chart, BorderLayout.CENTER);
         lblError.setForeground(AdminTheme.ERROR);
         chartArea.add(lblError, BorderLayout.SOUTH);
 
+        chartHeader.setOpaque(false);
         JPanel body = new JPanel(new BorderLayout(0, 14));
+        body.setOpaque(false);
         body.add(grid, BorderLayout.NORTH);
         body.add(chartArea, BorderLayout.CENTER);
         add(body, BorderLayout.CENTER);

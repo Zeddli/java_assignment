@@ -49,13 +49,14 @@ public class AdminProfilePanel extends JPanel {
     public AdminProfilePanel(String adminId) {
         this.adminId = adminId;
         setLayout(new BorderLayout(0, 12));
-        setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        AdminTheme.stylePage(this);
 
         welcome = new WelcomeHeader(adminId, "My Profile",
                 "View your account and update your personal details or password");
         add(welcome, BorderLayout.NORTH);
 
         JPanel cards = new JPanel(new GridLayout(1, 2, 14, 0));
+        cards.setOpaque(false);
         cards.add(topAligned(buildDetailsCard()));
         cards.add(topAligned(buildPasswordCard()));
         add(cards, BorderLayout.CENTER);
@@ -220,6 +221,7 @@ public class AdminProfilePanel extends JPanel {
 
     private static JPanel topAligned(JComponent c) {
         JPanel p = new JPanel(new BorderLayout());
+        p.setOpaque(false);
         p.add(c, BorderLayout.NORTH);
         return p;
     }
@@ -230,8 +232,7 @@ public class AdminProfilePanel extends JPanel {
 
         FormCard(String title) {
             super(new GridBagLayout());
-            setBackground(Color.WHITE);
-            setBorder(AdminTheme.cardBorder());
+            AdminTheme.card(this);
             c.gridx = 0;
             c.gridy = 0;
             c.weightx = 1;

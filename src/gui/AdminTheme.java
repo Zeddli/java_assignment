@@ -22,6 +22,8 @@ public final class AdminTheme {
     public static final Color ACCENT_HOVER = new Color(0x1D5085);
     /** Very light accent tint for selected rows, card hover and soft backgrounds. */
     public static final Color ACCENT_TINT = new Color(0xE4ECF4);
+    /** Soft page background behind the white cards. */
+    public static final Color PAGE_BG = new Color(0xF4F7FA);
     public static final Color BORDER = new Color(0xD5DCE4);
     public static final Color TEXT = new Color(0x1F2933);
     public static final Color TEXT_MUTED = new Color(0x5B6573);
@@ -59,6 +61,31 @@ public final class AdminTheme {
                 BorderFactory.createEmptyBorder(8, 10, 8, 10));
     }
 
+    /** Gives an Admin screen the shared look: soft page background and generous padding. */
+    public static void stylePage(JComponent page) {
+        page.setOpaque(true);
+        page.setBackground(PAGE_BG);
+        page.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+    }
+
+    /** Turns a panel into a white card with a light border (filters, tables, forms). */
+    public static <T extends JComponent> T card(T panel) {
+        panel.setOpaque(true);
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER),
+                BorderFactory.createEmptyBorder(10, 12, 10, 12)));
+        return panel;
+    }
+
+    /** Scroll pane with a thin border and white background, for tables inside a card. */
+    public static JScrollPane tableScroll(JTable table) {
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(BorderFactory.createLineBorder(BORDER));
+        scroll.getViewport().setBackground(Color.WHITE);
+        return scroll;
+    }
+
     // ---------- tables ----------
     /** Accent header row, tinted selection, and status badges in the given column (-1 = none). */
     public static void styleTable(JTable table, int statusColumn) {
@@ -67,11 +94,27 @@ public final class AdminTheme {
         table.setGridColor(new Color(0xEDF0F3));
         table.setShowVerticalLines(false);
         table.setIntercellSpacing(new Dimension(0, 1));
+        table.setRowHeight(32);
+        table.setFillsViewportHeight(true);
+        table.setDefaultRenderer(Object.class, new StripedRenderer());
         JTableHeader header = table.getTableHeader();
         header.setDefaultRenderer(new HeaderRenderer());
-        header.setPreferredSize(new Dimension(0, 28));
+        header.setPreferredSize(new Dimension(0, 34));
         if (statusColumn >= 0) {
             table.getColumnModel().getColumn(statusColumn).setCellRenderer(new StatusBadgeRenderer());
+        }
+    }
+
+    /** Plain cells with alternating white / pale-blue rows. */
+    private static class StripedRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object value, boolean sel,
+                                                       boolean focus, int row, int col) {
+            super.getTableCellRendererComponent(t, value, sel, false, row, col);
+            setBackground(sel ? ACCENT_TINT : row % 2 == 0 ? Color.WHITE : PAGE_BG);
+            setForeground(TEXT);
+            setBorder(BorderFactory.createEmptyBorder(0, 9, 0, 7));
+            return this;
         }
     }
 
@@ -117,6 +160,7 @@ public final class AdminTheme {
             super.getTableCellRendererComponent(t, value, sel, false, row, col);
             boolean active = "ACTIVE".equals(value);
             pillBg = active ? SUCCESS_BG : NEUTRAL_BG;
+            setBackground(sel ? ACCENT_TINT : row % 2 == 0 ? Color.WHITE : PAGE_BG);
             setForeground(active ? SUCCESS : NEUTRAL);
             setFont(t.getFont().deriveFont(Font.BOLD, t.getFont().getSize2D() - 1f));
             setHorizontalAlignment(CENTER);

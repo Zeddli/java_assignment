@@ -36,8 +36,8 @@ public class PaymentRecordsPanel extends JPanel {
 
     public PaymentRecordsPanel(String adminId) {
         this.adminId = adminId;
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        setLayout(new BorderLayout(10, 12));
+        AdminTheme.stylePage(this);
 
         welcome = new WelcomeHeader(adminId, "Payment Records",
                 "View and filter past payments made by students (read-only)");
@@ -70,9 +70,11 @@ public class PaymentRecordsPanel extends JPanel {
 
         lblError.setForeground(ERROR);
 
+        AdminTheme.card(filters);
         JPanel header = new JPanel();
+        header.setOpaque(false);
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-        for (JComponent comp : new JComponent[]{welcome, (JComponent) Box.createVerticalStrut(8), filters, lblError}) {
+        for (JComponent comp : new JComponent[]{welcome, (JComponent) Box.createVerticalStrut(12), filters, lblError}) {
             comp.setAlignmentX(LEFT_ALIGNMENT);
             header.add(comp);
         }
@@ -105,8 +107,13 @@ public class PaymentRecordsPanel extends JPanel {
         table.setColumnWidths(80, 150, 130, 110, 90, 90);
         AdminTheme.styleTable(table, -1);
         add(header, BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
-        add(footer, BorderLayout.SOUTH);
+        JPanel tableCard = AdminTheme.card(new JPanel(new BorderLayout(0, 8)));
+        tableCard.add(AdminTheme.tableScroll(table), BorderLayout.CENTER);
+        footer.setOpaque(false);
+        left.setOpaque(false);
+        totalBox.setOpaque(false);
+        tableCard.add(footer, BorderLayout.SOUTH);
+        add(tableCard, BorderLayout.CENTER);
 
         // refresh every time the screen is opened, so new student payments appear
         addComponentListener(new java.awt.event.ComponentAdapter() {

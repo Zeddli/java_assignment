@@ -95,7 +95,7 @@ public abstract class AccountPanel extends JPanel {
      */
     protected final void buildUi() {
         setLayout(new BorderLayout(10, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        AdminTheme.stylePage(this);
         if (columnWidths() != null) table.setColumnWidths(columnWidths());
         AdminTheme.styleTable(table, statusColumn);
         add(buildHeader(title, subtitle, searchHint), BorderLayout.NORTH);
@@ -245,9 +245,11 @@ public abstract class AccountPanel extends JPanel {
         toolbar.add(btnSearch);
         toolbar.add(btnShowAll);
 
+        AdminTheme.card(toolbar);
         JPanel header = new JPanel();
+        header.setOpaque(false);
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-        for (JComponent c : new JComponent[]{welcome, (JComponent) Box.createVerticalStrut(8), toolbar}) {
+        for (JComponent c : new JComponent[]{welcome, (JComponent) Box.createVerticalStrut(12), toolbar}) {
             c.setAlignmentX(LEFT_ALIGNMENT);
             header.add(c);
         }
@@ -255,16 +257,15 @@ public abstract class AccountPanel extends JPanel {
     }
 
     private JPanel buildTableArea() {
-        JPanel area = new JPanel(new BorderLayout(0, 4));
-        area.add(new JScrollPane(table), BorderLayout.CENTER);
+        JPanel area = AdminTheme.card(new JPanel(new BorderLayout(0, 6)));
+        area.add(AdminTheme.tableScroll(table), BorderLayout.CENTER);
         lblCount.setForeground(AdminTheme.TEXT_MUTED);
         area.add(lblCount, BorderLayout.SOUTH);
         return area;
     }
 
     private JComponent buildForm(String formTitle) {
-        form.setBorder(AdminTheme.cardBorder());
-        form.setBackground(Color.WHITE);
+        AdminTheme.card(form);
 
         lblFormTitle.setText(formTitle);
         lblFormTitle.setFont(lblFormTitle.getFont().deriveFont(Font.BOLD, 14f));
@@ -305,7 +306,8 @@ public abstract class AccountPanel extends JPanel {
         JScrollPane scroll = new JScrollPane(form, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
                 ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.setBorder(null);
-        scroll.getViewport().setBackground(Color.WHITE);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
         scroll.getVerticalScrollBar().setUnitIncrement(12);
         scroll.setPreferredSize(new Dimension(290, 0));
         return scroll;

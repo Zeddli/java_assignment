@@ -145,6 +145,11 @@ public final class StudentTheme {
 
     /** A local Student page header, with a decorative watermark behind empty space. */
     public static JPanel pageHeader(String title, String subtitle) {
+        return pageHeader(title, subtitle, null);
+    }
+
+    /** Same header with an optional component (e.g. greeting) on the right; the watermark moves left of it. */
+    public static JPanel pageHeader(String title, String subtitle, JComponent east) {
 
         JPanel panel = new JPanel(new BorderLayout(12, 0)) {
 
@@ -176,7 +181,8 @@ public final class StudentTheme {
 
                         g.drawImage(
                                 WATERMARK,
-                                getWidth() - w - 18,
+                                getWidth() - w - 18
+                                        - (east == null ? 0 : east.getWidth() + 12),
                                 4, w, h, null);
                     }
 
@@ -222,6 +228,8 @@ public final class StudentTheme {
         textPanel.add(description);
 
         panel.add(textPanel, BorderLayout.CENTER);
+
+        if (east != null) panel.add(east, BorderLayout.EAST);
 
         return panel;
     }
