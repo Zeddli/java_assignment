@@ -1,1 +1,2 @@
 # ratingId|bookingId|studentId|instructorId|score|comment|date
+RAT001|BKG004|STU001|INS001|5|Very experience and expert instructor, he also gave full patience to every student.|2026-12-10
